@@ -15,18 +15,20 @@ O app funciona como um aplicativo instalado no Android: tem ícone próprio, abr
 
 ---
 
-## 1. Planilha + Apps Script (uns 5 minutos)
+## 1. Servidor no Google (uns 5 minutos, de preferência no computador)
 
-1. Crie uma planilha nova no Google Planilhas, por exemplo **"Estilosa - Dados"**.
-2. Menu **Extensões > Apps Script**. Apague o que estiver no editor e cole o conteúdo inteiro de `apps-script/Code.gs`. Salve.
-3. No topo, escolha a função **configurar** e clique em **Executar**.
+1. Abra **script.google.com** e clique em **Novo projeto**. Apague o que estiver no editor, cole o conteúdo inteiro de `apps-script/Code.gs` e salve.
+   - Também funciona colando em **Extensões > Apps Script** de uma planilha. No projeto avulso, o script cria sozinho a planilha **"Estilosa - Dados"**.
+2. No topo, escolha a função **configurar** e clique em **Executar**.
    - O Google vai pedir autorização. Como o script é seu, aparece "O Google não verificou este app": clique em **Avançado > Acessar (não seguro)** e permita.
-   - No **Registro de execução** aparece a linha `Tudo pronto! Senha do app: ...`. **Guarde essa senha.**
+   - No **Registro de execução** aparecem a **senha do app** e o link da planilha. **Guarde a senha.**
    - A planilha ganha as abas **Peças, Aluguéis, Despesas e Config**, e o FU01 já vem cadastrado.
-4. **Implantar > Nova implantação**. Na engrenagem, escolha **App da Web**.
+3. **Implantar > Nova implantação**. Na engrenagem, escolha **App da Web**.
    - Executar como: **Eu**
    - Quem pode acessar: **Qualquer pessoa** (os dados só saem com a senha)
    - Clique em **Implantar** e copie o **URL do app da Web**, que termina em `/exec`.
+
+> No iPhone, o editor do Apps Script não foi feito para celular. Se não tiver computador, tente pelo Safari em **aA > Solicitar site para computador**.
 
 > Se um dia mudar o `Code.gs`: **Implantar > Gerenciar implantações > lápis > Versão: Nova versão > Implantar**. O endereço e a senha continuam os mesmos.
 > A senha fica em **Configurações do projeto > Propriedades do script > SENHA**.

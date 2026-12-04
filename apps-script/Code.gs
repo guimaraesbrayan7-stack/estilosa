@@ -2,8 +2,8 @@
  * Estilosa · Aluguéis — servidor do app (Google Apps Script, grátis)
  *
  * Como instalar (uma vez só):
- *  1. Crie uma planilha nova no Google Planilhas (ex.: "Estilosa - Dados").
- *  2. Menu Extensões > Apps Script. Apague o que estiver lá e cole este arquivo inteiro.
+ *  1. Abra script.google.com > Novo projeto (ou Extensões > Apps Script dentro de uma planilha).
+ *  2. Apague o que estiver lá e cole este arquivo inteiro. Salve.
  *  3. Escolha a função "configurar" no topo e clique em Executar. Autorize
  *     (Avançado > Acessar projeto). No "Registro de execução" aparece a SENHA do app.
  *  4. Implantar > Nova implantação > tipo "App da Web".
@@ -30,8 +30,21 @@ const PASTA = 'Estilosa - Fotos';
 const FMT_DINHEIRO = '#,##0.00';
 
 /* ---------- instalação ---------- */
+// Funciona dos dois jeitos: colado em Extensões > Apps Script de uma planilha,
+// ou num projeto avulso em script.google.com (aí ele cria a planilha sozinho).
+function ss_() {
+  const ativa = SpreadsheetApp.getActiveSpreadsheet();
+  if (ativa) return ativa;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('PLANILHA');
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (err) { /* cria outra abaixo */ } }
+  const nova = SpreadsheetApp.create('Estilosa - Dados');
+  props.setProperty('PLANILHA', nova.getId());
+  return nova;
+}
+
 function configurar() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   Object.keys(CAMPOS).forEach(function (c) { prepararAba_(ss, ABAS[c], CAMPOS[c]); });
   let cfg = ss.getSheetByName(ABA_CONFIG);
   if (!cfg) {
@@ -60,6 +73,7 @@ function configurar() {
     props.setProperty('SENHA', senha);
   }
   Logger.log('Tudo pronto! Senha do app: ' + senha);
+  Logger.log('Planilha com os dados: ' + ss.getUrl());
   return senha;
 }
 
@@ -109,7 +123,7 @@ function resp_(o) {
 
 /* ---------- leitura ---------- */
 function tudo_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   const d = {};
   Object.keys(CAMPOS).forEach(function (c) {
     const sh = ss.getSheetByName(ABAS[c]);
@@ -159,7 +173,7 @@ function lerAba_(sh, campos) {
 
 /* ---------- gravação ---------- */
 function aplicar_(op) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   if (op.op === 'cfg') {
     const sh = ss.getSheetByName(ABA_CONFIG) || ss.insertSheet(ABA_CONFIG);
     const d = op.data || {};
