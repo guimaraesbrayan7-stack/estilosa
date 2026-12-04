@@ -91,7 +91,7 @@ body.isform .nav{display:none}
 .ph .hg{position:absolute;left:50%;top:50%;width:44%;max-width:56px;aspect-ratio:1;transform:translate(-50%,-50%);padding:9%;border-radius:50%;background:rgba(0,0,0,.42);color:var(--gold2)}
 .ph .hg svg{width:100%;height:100%;display:block}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0b0907}
-.ph img.broken{display:none}
+.ph img.broken,.ph img:not([src]),.phf img:not([src]){visibility:hidden}
 .th{width:62px;height:76px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -286,9 +286,12 @@ const cur=()=>stack[stack.length-1];
 const peca=id=>S.pecas.find(p=>p.id===id);
 const cat=n=>CATS.find(c=>c[0]===n)||['Outros','XX','#4a3f31'];
 const fotoOk=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{10,100}$/.test(id);
-const fotoUrl=id=>fotoOk(id)?'https://lh3.googleusercontent.com/d/'+id+'=w1000':'';
+const GHM=()=>!!(CFG&&CFG.t==='gh');
+const FOTOS=new Map();
+const fotoUrl=id=>!fotoOk(id)?'':GHM()?(FOTOS.get(id)||''):'https://lh3.googleusercontent.com/d/'+id+'=w1000';
+const imgF=(id,alt='')=>{if(!fotoOk(id))return'';if(GHM()){const u=FOTOS.get(id);return`<img data-gh="${esc(id)}" ${u?`src="${u}"`:''} alt="${esc(alt)}">`}return`<img src="${fotoUrl(id)}" data-fid="${esc(id)}" referrerpolicy="no-referrer" alt="${esc(alt)}" loading="lazy">`};
 const loja=()=>String(S.config.nome||'').trim()||'Estilosa';
-const ph=(p,cls='th')=>{const c=cat(p&&p.categoria),u=fotoUrl(p&&p.foto);return`<span class="ph ${cls}" style="--sw:${c[2]}"><span class="hg">${ic('hanger')}</span>${u?`<img src="${u}" data-fid="${esc(p.foto)}" referrerpolicy="no-referrer" alt="" loading="lazy">`:''}</span>`};
+const ph=(p,cls='th')=>{const c=cat(p&&p.categoria);return`<span class="ph ${cls}" style="--sw:${c[2]}"><span class="hg">${ic('hanger')}</span>${imgF(p&&p.foto)}</span>`};
 
 function choques(pid,ret,dev,ign){const o=[];if(!isD(ret)||!isD(dev))return o;for(const a of S.alugueis){if(a.pecaId!==pid||a.id===ign||a.situacao==='Cancelado'||a.situacao==='Devolvido'||!isD(a.retirada)||!isD(a.devolucao))continue;const lo=ret>a.retirada?ret:a.retirada,hi=dev<a.devolucao?dev:a.devolucao;if(lo>hi)continue;o.push({a,grave:lo<hi})}return o}
 function alertas(a){const t=hoje(),o=[];if(a.situacao==='Cancelado')return o;
@@ -347,7 +350,46 @@ function enviar(op){if(RO){toast('Sua conta só pode ver.');return Promise.resol
 const put=(c,id,d)=>c==='config'?enviar({op:'cfg',data:d}):enviar({op:'set',col:c,id,data:d});
 const upd=(c,id,f)=>{const o=(S[c]||[]).find(x=>x.id===id);if(!o){toast('Esse registro não existe mais.');return Promise.resolve(false)}return enviar({op:'set',col:c,id,data:Object.assign(strip(o),JSON.parse(JSON.stringify(f)))})};
 const del=(c,id)=>enviar({op:'del',col:c,id});
-async function api(body,cfg){const c=cfg||CFG;if(!c)throw{code:'config'};const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),45000);
+const GH='https://api.github.com';
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+async function gh(c,path,opt={}){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),45000);
+ try{return await fetch(GH+'/repos/'+c.repo+(path?'/contents/'+path:''),Object.assign({cache:'no-store'},opt,{signal:ctl.signal,headers:Object.assign({Authorization:'Bearer '+c.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},opt.headers||{})}))}
+ catch(e){throw{code:'rede'}}finally{clearTimeout(t)}}
+const ghErr=r=>r.status===401?'senha':r.status===403?(r.headers.get('x-ratelimit-remaining')==='0'?'rede':'senha'):r.status===404?'repo':'rede';
+function b64e(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
+function b64d(x){const s=atob(String(x).replace(/\s/g,'')),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new TextDecoder().decode(u)}
+const blobB64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)});
+const dbVazio=()=>({pecas:[],alugueis:[],despesas:[],config:{nome:'Estilosa',whatsapp:'',pix:''}});
+async function ghLer(c){const r=await gh(c,'db.json');
+ if(r.status===404){const rr=await gh(c,'');if(!rr.ok)throw{code:ghErr(rr)};return{d:dbVazio(),sha:null}}
+ if(!r.ok)throw{code:ghErr(r)};const j=await r.json();let txt;
+ if(j.encoding==='base64'&&j.content)txt=b64d(j.content);else{const r2=await gh(c,'db.json',{headers:{Accept:'application/vnd.github.raw'}});if(!r2.ok)throw{code:ghErr(r2)};txt=await r2.text()}
+ let d;try{d=JSON.parse(txt)}catch(e){throw{code:'resposta'}}return{d:Object.assign(dbVazio(),d),sha:j.sha}}
+function aplicarEm(d,op){if(op.op==='set'&&Array.isArray(d[op.col])){const doc=Object.assign({id:op.id},op.data),i=d[op.col].findIndex(x=>x.id===op.id);if(i>=0)d[op.col][i]=doc;else d[op.col].push(doc)}
+ else if(op.op==='del'&&Array.isArray(d[op.col]))d[op.col]=d[op.col].filter(x=>x.id!==op.id);else if(op.op==='cfg')d.config=Object.assign({},op.data)}
+async function ghGravar(c,ops){for(let n=0;n<6;n++){const{d,sha}=await ghLer(c);for(const op of ops)aplicarEm(d,op);
+  const body={message:'app: '+ops.length+' alteração(ões)',content:b64e(JSON.stringify(d,null,1))};if(sha)body.sha=sha;
+  const r=await gh(c,'db.json',{method:'PUT',body:JSON.stringify(body),headers:{'Content-Type':'application/json'}});
+  if(r.ok){for(const op of ops)if(op.op==='delfoto')ghApagaFoto(c,op.id);return d}
+  if(r.status===409||r.status===422){await espera(500+Math.random()*900);continue}throw{code:ghErr(r)}}
+ throw{code:'rede'}}
+async function ghApagaFoto(c,id){if(!fotoOk(id))return;try{const r=await gh(c,'fotos/'+id+'.jpg');if(!r.ok)return;const j=await r.json();await gh(c,'fotos/'+id+'.jpg',{method:'DELETE',body:JSON.stringify({message:'apaga foto '+id,sha:j.sha}),headers:{'Content-Type':'application/json'}})}catch(e){}}
+let fotoCache=null;const FKEY=id=>'https://estilosa.local/foto/'+id;
+const abreCache=async()=>{if(fotoCache===null){try{fotoCache=await caches.open('estilosa-fotos')}catch(e){fotoCache=false}}return fotoCache};
+async function ghFoto(c,blob){const id=rid()+rid().slice(0,6);const r=await gh(c,'fotos/'+id+'.jpg',{method:'PUT',body:JSON.stringify({message:'foto '+id,content:await blobB64(blob)}),headers:{'Content-Type':'application/json'}});
+ if(!r.ok)throw{code:ghErr(r)};FOTOS.set(id,URL.createObjectURL(blob));const ca=await abreCache();if(ca)ca.put(FKEY(id),new Response(blob,{headers:{'Content-Type':'image/jpeg'}})).catch(()=>{});return{id}}
+const PEND=new Set();
+function pintaFoto(id){const u=FOTOS.get(id);document.querySelectorAll('img[data-gh]').forEach(i=>{if(i.dataset.gh===id&&!i.getAttribute('src'))i.src=u})}
+async function carregaFoto(id){try{let blob=null;const ca=await abreCache();if(ca){const h=await ca.match(FKEY(id));if(h)blob=await h.blob()}
+  if(!blob){const r=await gh(CFG,'fotos/'+id+'.jpg',{headers:{Accept:'application/vnd.github.raw'}});if(!r.ok)throw 0;blob=await r.blob();if(ca)ca.put(FKEY(id),new Response(blob,{headers:{'Content-Type':'image/jpeg'}})).catch(()=>{})}
+  FOTOS.set(id,URL.createObjectURL(blob));pintaFoto(id)}
+ catch(e){document.querySelectorAll('img[data-gh]').forEach(i=>{if(i.dataset.gh===id)i.classList.add('broken')})}finally{PEND.delete(id)}}
+let fotoFila=[],fotoAtivos=0;
+function fotosGh(){if(!GHM())return;for(const i of document.querySelectorAll('img[data-gh]:not([src])')){const id=i.dataset.gh;if(FOTOS.has(id)){i.src=FOTOS.get(id);continue}if(!PEND.has(id)){PEND.add(id);fotoFila.push(id)}}bombaFotos()}
+function bombaFotos(){while(fotoAtivos<3&&fotoFila.length){const id=fotoFila.shift();fotoAtivos++;carregaFoto(id).finally(()=>{fotoAtivos--;bombaFotos()})}}
+async function api(body,cfg){const c=cfg||CFG;if(!c)throw{code:'config'};
+ if(c.t==='gh'){if(body.a==='tudo'){const{d}=await ghLer(c);return{ok:true,dados:d}}if(body.a==='gravar')return{ok:true,dados:await ghGravar(c,body.ops||[])};throw{code:'acao'}}
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),45000);
  try{const r=await fetch(c.u,{method:'POST',body:JSON.stringify(Object.assign({k:c.k},body)),headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ctl.signal,redirect:'follow'});
   let j;try{j=await r.json()}catch(e){throw{code:'resposta'}}if(!j||j.ok!==true)throw{code:(j&&j.erro)||'erro'};return j}
  catch(e){throw e&&e.code?e:{code:'rede'}}finally{clearTimeout(t)}}
@@ -363,9 +405,9 @@ async function atualizar(){if(!CFG||flushing)return;if(FILA.length){flush();retu
  catch(e){SYNC.err=e.code==='senha'?'senha':'rede';if(EST==='carregando'){EST=SYNC.err==='senha'?'erro':'sem';render(true)}}
  finally{SYNC.on=false;pinta()}}
 function pinta(){const el=$('#sync');if(!el)return;let t='',c='sy';
- if(SYNC.err==='senha'){t='senha errada';c='sy e'}else if(FILA.length)t=(navigator.onLine&&!SYNC.err?'enviando… ':'sem internet · ')+FILA.length;else if(SYNC.err==='rede')t='sem internet';
+ if(SYNC.err==='senha'){t='sem acesso';c='sy e'}else if(FILA.length)t=(navigator.onLine&&!SYNC.err?'enviando… ':'sem internet · ')+FILA.length;else if(SYNC.err==='rede')t='sem internet';
  el.textContent=t;el.className=c}
-const AS={upload:async blob=>{if(!navigator.onLine)throw{code:'offline'};const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)});const j=await api({a:'foto',b64});return{id:j.id}},
+const AS={upload:async blob=>{if(!navigator.onLine)throw{code:'offline'};if(GHM())return ghFoto(CFG,blob);const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)});const j=await api({a:'foto',b64});return{id:j.id}},
  delete:async id=>{await enviar({op:'delfoto',id});return{deleted:true}}};
 const DL={save:async({filename,data})=>{const b=new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
 
@@ -532,8 +574,8 @@ function scPeca(p){const x=peca(p.id);if(!x)return gone('Essa peça não existe 
  ${RO?'':`<h3 class="sec">Mais opções</h3><div class="acts"><button class="btn line" data-go="pform" data-id="${esc(x.id)}">Editar peça ou trocar foto</button><button class="btn dline" data-act="delPeca" data-id="${esc(x.id)}">Apagar peça</button></div>`}`}
 function scPForm(p){if(!p.init){p.init=1;const x=p.id&&peca(p.id);if(x){p.edit=1;p.D={categoria:x.categoria||'',codigo:x.codigo||'',nome:x.nome||'',tamanho:x.tamanho||'',valor:fmtN(x.valor),custo:fmtN(x.custo),obs:x.obs||'',foto:x.foto||'',ct:1}}
   else{const c=p.cat&&CATS.some(z=>z[0]===p.cat)?p.cat:'';p.D={categoria:c,codigo:c?proxCod(c):'',nome:'',tamanho:'',valor:'',custo:'',obs:'',foto:''}}}
- const D=p.D,pv=D.preview||fotoUrl(D.foto),bo=D.categoria==='Bolsas';
- return`<div class="phf">${pv?`<img src="${esc(pv)}" ${D.preview?'':`data-fid="${esc(D.foto)}"`} referrerpolicy="no-referrer" alt="Foto da peça">`:`<div class="phe">${ic('cam')}<span>Sem foto ainda</span></div>`}</div>
+ const D=p.D,pv=D.preview||(fotoOk(D.foto)?'1':''),bo=D.categoria==='Bolsas';
+ return`<div class="phf">${pv?(D.preview?`<img src="${esc(D.preview)}" alt="Foto da peça">`:imgF(D.foto,'Foto da peça')):`<div class="phe">${ic('cam')}<span>Sem foto ainda</span></div>`}</div>
  ${AS?`<label class="btn line filebtn">${ic('cam')} ${pv?'Trocar a foto':'Tirar ou escolher foto'}<input type="file" accept="image/*" data-photo aria-label="Foto da peça"></label>${pv?'<button class="txtbtn" data-act="rmFoto">Tirar a foto</button>':''}`:'<p class="hint">Para pôr foto, sua conta precisa ter acesso de <b>Editor</b> neste app (peça ao Brayan).</p>'}
  <div class="f"><span>Cor ou tipo</span><div class="chips wrap">${CATS.map(c=>`<button class="chip ${D.categoria===c[0]?'on':''}" data-act="sk" data-k2="categoria" data-v="${esc(c[0])}"><i class="sw" style="--sw:${c[2]}"></i>${esc(c[0])}</button>`).join('')}</div></div>
  <label class="f"><span>Código</span><input data-k="codigo" value="${val(D,'codigo')}" autocapitalize="characters" autocomplete="off" placeholder="Ex.: VD01"></label><p class="hint">O app sugere o próximo número da cor. Pode trocar se quiser.</p>
@@ -568,7 +610,7 @@ function scResumo(p){const m=p.m||hoje().slice(0,7),y=m.slice(0,4),F=fat(m),d=de
 /* ---------- MAIS, DESPESAS, CLIENTES, AJUSTES, AJUDA ---------- */
 function scMais(){const R=(go,i,t,s,extra='')=>`<button class="mr-row" ${go}>${ic(i)}<span>${t}<small>${s}</small></span>${ic('chev','chv')}</button>`;
  return`<div class="list">${R('data-go="despesas"','cash','Despesas','Lavanderia, costureira, compras…')}${R('data-go="clientes"','users','Clientes','Quem já alugou, quanto gastou, quem deve')}${R('data-go="alugueis" data-f="agenda"','cal','Agenda do mês','Quem busca e devolve em cada dia')}${R('data-go="ajuda"','help','Como usar o app','Passo a passo, bem explicado')}${RO?'':R('data-go="ajustes"','store','Dados da loja','Nome, WhatsApp e chave Pix das mensagens')}${R('data-act="exportar"','down','Baixar cópia em Excel','Guarda tudo numa planilha')}</div>
- <h3 class="sec">Para o Brayan</h3><div class="list">${R('data-act="sincronizar"','down','Atualizar agora',SYNC.last?'Última vez: '+new Date(SYNC.last).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(FILA.length?' · '+FILA.length+' esperando internet':' · tudo enviado'):'Ainda não sincronizou')}${/^https:\/\/docs\.google\.com\//.test(S.planilha||'')?`<a class="mr-row" href="${esc(S.planilha)}" target="_blank" rel="noopener">${ic('store')}<span>Abrir a planilha no Google<small>Onde os dados ficam guardados</small></span>${ic('chev','chv')}</a>`:''}${R('data-go="setup"','help','Conexão com a planilha','Endereço do Apps Script e senha')}</div>`}
+ <h3 class="sec">Para o Brayan</h3><div class="list">${R('data-act="sincronizar"','down','Atualizar agora',SYNC.last?'Última vez: '+new Date(SYNC.last).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(FILA.length?' · '+FILA.length+' esperando internet':' · tudo enviado'):'Ainda não sincronizou')}${GHM()&&/^[\w.-]+\/[\w.-]+$/.test(CFG.repo)?`<a class="mr-row" href="https://github.com/${esc(CFG.repo)}" target="_blank" rel="noopener">${ic('store')}<span>Ver os dados no GitHub<small>${esc(CFG.repo)}</small></span>${ic('chev','chv')}</a>`:/^https:\/\/docs\.google\.com\//.test(S.planilha||'')?`<a class="mr-row" href="${esc(S.planilha)}" target="_blank" rel="noopener">${ic('store')}<span>Abrir a planilha no Google<small>Onde os dados ficam guardados</small></span>${ic('chev','chv')}</a>`:''}${R('data-go="setup"','help','Conexão dos dados',GHM()?'Chave do GitHub':'Endereço do Apps Script e senha')}</div>`}
 function scDespesas(p){const m=p.m||hoje().slice(0,7),L=S.despesas.filter(x=>String(x.data||'').slice(0,7)===m).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
  return mnav(m,'dm')+`<div class="bigv"><small>Despesas de ${esc(mesNm(m))}</small><b>${esc(brl(desp(m)))}</b><p>${L.length} lançamento(s)</p></div>${RO?'':`<div class="acts"><button class="btn gold" data-go="dform" data-m="${m}">${ic('plus')} Lançar despesa</button></div>`}
  ${L.length?`<div class="list">${L.map(x=>`<button class="ar cl" data-go="dform" data-id="${esc(x.id)}"><span class="av" style="font-size:15px">${esc(dm(x.data))}</span><span class="tx"><b>${esc(x.descricao||'')}</b><small>${esc(x.categoria||'')}</small><span class="due" style="color:var(--ink)">${esc(brl(x.valor))}</span></span></button>`).join('')}</div>`:'<p class="empty">Nenhuma despesa nesse mês.</p>'}`}
@@ -610,20 +652,22 @@ function scAjuda(){const Q=(t,b)=>`<details><summary>${t}</summary><div>${b}</di
 /* ---------- telas ---------- */
 const SC={inicio:{t:'',h:scInicio},alugueis:{t:'Aluguéis',h:scAlugueis,l:lsAlugueis},pecas:{t:'Peças',h:scPecas,l:lsPecas},resumo:{t:'Resumo',h:scResumo},mais:{t:'Mais',h:scMais},
  aluguel:{t:'Aluguel',h:scAluguel},novo:{t:p=>p.edit?'Editar aluguel':'Novo aluguel',form:1,h:scNovo,l:lsNovo},peca:{t:'Peça',h:scPeca},pform:{t:p=>p.edit?'Editar peça':'Nova peça',form:1,h:scPForm},
- despesas:{t:'Despesas',h:scDespesas},dform:{t:p=>p.edit?'Editar despesa':'Nova despesa',form:1,h:scDForm},clientes:{t:'Clientes',h:scClientes,l:lsClientes},cliente:{t:'Cliente',h:scCliente},ajuda:{t:'Como usar',h:scAjuda},ajustes:{t:'Dados da loja',form:1,h:scAjustes},setup:{t:'Conectar à planilha',form:1,h:scSetup}};
-function scSetup(p){if(!p.init){p.init=1;p.D={u:CFG?CFG.u:'',k:CFG?CFG.k:''}}const D=p.D;
- return`<p class="hint">Feito uma vez só, pelo Brayan. Cole o endereço do app da Web (termina em <b>/exec</b>) e a senha que apareceu ao rodar <b>configurar</b>.</p>
- <label class="f"><span>Endereço do Apps Script</span><input data-k="u" value="${val(D,'u')}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocomplete="off" spellcheck="false" inputmode="url"></label>
- <label class="f"><span>Senha</span><input data-k="k" value="${val(D,'k')}" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+ despesas:{t:'Despesas',h:scDespesas},dform:{t:p=>p.edit?'Editar despesa':'Nova despesa',form:1,h:scDForm},clientes:{t:'Clientes',h:scClientes,l:lsClientes},cliente:{t:'Cliente',h:scCliente},ajuda:{t:'Como usar',h:scAjuda},ajustes:{t:'Dados da loja',form:1,h:scAjustes},setup:{t:'Conectar aos dados',form:1,h:scSetup}};
+function scSetup(p){if(!p.init){p.init=1;p.D={t:CFG&&CFG.t==='gas'?'gas':'gh',tok:CFG&&CFG.tok||'',repo:CFG&&CFG.repo||'guimaraesbrayan7-stack/estilosa-dados',u:CFG&&CFG.u||'',k:CFG&&CFG.k||''}}const D=p.D,o={autocapitalize:'off',autocomplete:'off',spellcheck:'false'},at=' autocapitalize="off" autocomplete="off" spellcheck="false"';
+ return`<p class="hint">Feito uma vez só, pelo Brayan.</p><div class="chips wrap" style="margin:6px 0 4px"><button class="chip ${D.t==='gh'?'on':''}" data-act="sk" data-k2="t" data-v="gh">GitHub</button><button class="chip ${D.t==='gas'?'on':''}" data-act="sk" data-k2="t" data-v="gas">Planilha do Google</button></div>
+ ${D.t==='gh'?`<label class="f"><span>Chave do GitHub (token)</span><input data-k="tok" value="${val(D,'tok')}" placeholder="github_pat_…"${at}></label>
+ <label class="f"><span>Repositório dos dados</span><input data-k="repo" value="${val(D,'repo')}"${at}></label><p class="hint">A chave precisa ter acesso a esse repositório, com <b>Contents: Read and write</b>.</p>`
+ :`<label class="f"><span>Endereço do Apps Script</span><input data-k="u" value="${val(D,'u')}" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url"${at}></label>
+ <label class="f"><span>Senha</span><input data-k="k" value="${val(D,'k')}"${at}></label>`}
  ${errBox(p)}<div class="bar"><div><button class="btn gold" data-act="conectar" ${p.saving?'disabled':''}>${p.saving?'Conectando…':'Conectar'}</button></div></div>`}
-function lst(){const el=$('#lst'),sc=SC[cur().n];if(el&&sc&&sc.l)el.innerHTML=sc.l(cur().p)}
+function lst(){const el=$('#lst'),sc=SC[cur().n];if(el&&sc&&sc.l)el.innerHTML=sc.l(cur().p);fotosGh()}
 let rq=0;const later=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;render(false)})};
 function render(force){const c=cur(),sc=SC[c.n]||SC.inicio,tt=typeof sc.t==='function'?sc.t(c.p):sc.t;document.body.classList.toggle('isform',!!sc.form);
  const left=stack.length>1?(sc.form?'<button class="hb" data-act="cancelar">Cancelar</button>':`<button class="hb" data-act="voltar" aria-label="Voltar">${ic('back')}</button>`):'';
  HD.innerHTML=(c.n==='inicio'?`<h1 class="brand">${esc(loja())}</h1>`:`${left}<h1>${esc(tt)}</h1>`)+'<button id="sync" class="sy" data-act="sincronizar" aria-live="polite"></button>';pinta();
  const tab=TOP.includes(c.n)?c.n:({setup:'mais',aluguel:'alugueis',novo:'inicio',peca:'pecas',pform:'pecas',despesas:'mais',dform:'mais',clientes:'mais',cliente:'mais',ajuda:'mais',ajustes:'mais'})[c.n];
  NAV.querySelectorAll('button').forEach(b=>{const on=b.dataset.go===tab;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
- if(EST!=='pronto'&&c.n!=='setup'){V.innerHTML=EST==='sem'?`<div class="state"><h2>Sem internet</h2><p>Na primeira vez o app precisa de internet para baixar os dados. Conecte o celular e toque abaixo.</p><button class="btn gold" data-act="sincronizar">Tentar de novo</button></div>`:EST==='erro'?`<div class="state"><h2>A senha do app mudou</h2><p>Peça ao Brayan para conectar de novo.</p><button class="btn line" data-go="setup">Conectar</button></div>`:`<div class="state"><h2>Abrindo a loja…</h2><p>Só um instante.</p></div>`;return}
+ if(EST!=='pronto'&&c.n!=='setup'){V.innerHTML=EST==='sem'?`<div class="state"><h2>Sem internet</h2><p>Na primeira vez o app precisa de internet para baixar os dados. Conecte o celular e toque abaixo.</p><button class="btn gold" data-act="sincronizar">Tentar de novo</button></div>`:EST==='erro'?`<div class="state"><h2>O app perdeu o acesso aos dados</h2><p>A chave de acesso venceu ou foi trocada. Peça ao Brayan para conectar de novo.</p><button class="btn line" data-go="setup">Conectar</button></div>`:`<div class="state"><h2>Abrindo a loja…</h2><p>Só um instante.</p></div>`;return}
  if(sc.form&&!force)return;
  const ae=document.activeElement;if(!force&&ae&&V.contains(ae)&&ae.matches('input,textarea')){lst();return}
  V.innerHTML=sc.h(c.p);lst()}
@@ -666,7 +710,7 @@ const ACT={
   if(e){p.err=e;render(true);scrollErr();return}if(RO){toast('Sua conta só pode ver.');return}
   p.saving=1;p.err='';render(true);const old=p.edit?((peca(p.id)||{}).foto||''):'';let foto=D.foto||'';
   if(D.file){try{if(!AS)throw 0;const blob=await compress(D.file);let r;try{r=await AS.upload(blob,{type:'image/jpeg'})}catch(er){if(er&&er.code==='store_unavailable'){await new Promise(z=>setTimeout(z,1200));r=await AS.upload(blob,{type:'image/jpeg'})}else throw er}foto=r.id}
-   catch(er){p.saving=0;p.err=er&&er.code==='offline'?'Sem internet agora. A foto só sobe com internet.':er&&er.code==='senha'?'A senha do app mudou. Fale com o Brayan.':'A foto não subiu. Confira a internet e tente de novo.';render(true);scrollErr();return}}
+   catch(er){p.saving=0;p.err=er&&er.code==='offline'?'Sem internet agora. A foto só sobe com internet.':er&&er.code==='senha'?'O app perdeu o acesso aos dados. Fale com o Brayan.':'A foto não subiu. Confira a internet e tente de novo.';render(true);scrollErr();return}}
   const id=p.edit?p.id:newId('pecas'),now=agora(),o=p.edit?peca(p.id):null;
   const doc={codigo:cod,categoria:D.categoria,nome:String(D.nome).trim(),tamanho:String(D.tamanho||'').trim(),valor:r2(num(D.valor)),custo:r2(num(D.custo)),obs:String(D.obs||'').trim(),foto,criadoEm:(o&&o.criadoEm)||now,atualizadoEm:now};
   const ok=await put('pecas',id,doc);p.saving=0;if(!ok){render(true);return}
@@ -687,12 +731,16 @@ const ACT={
  exportar:b=>exportar(b),
  sincronizar:()=>{if(!CFG){go('setup');return}SYNC.err='';if(EST==='sem'){EST='carregando';render(true)}if(FILA.length)flush();else atualizar();toast('Atualizando…')},
  instalar:async()=>{if(!INSTALL)return;INSTALL.prompt();try{await INSTALL.userChoice}catch(e){}INSTALL=null;render(false)},
- conectar:async()=>{const p=P(),D=p.D;if(p.saving)return;const u=String(D.u||'').trim(),k=String(D.k||'').trim();
-  if(!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[^/]+\/exec$/.test(u)&&!/^http:\/\/127\.0\.0\.1:\d+\//.test(u)){p.err='O endereço precisa ser do tipo https://script.google.com/macros/s/…/exec';render(true);return}
-  if(!k){p.err='Cole a senha.';render(true);return}
-  p.saving=1;p.err='';render(true);const c={u,k};
-  try{const j=await api({a:'tudo'},c);CFG=c;guarda(K_CFG,CFG);base(j.dados);SYNC.err='';EST='pronto';p.saving=0;stack=[{n:'inicio',p:{}}];setHash('inicio',1);render(true);toast('Conectado!');flush()}
-  catch(e){p.saving=0;p.err=e.code==='senha'?'A senha não confere.':'Não consegui conectar. Confira o endereço, a implantação ("Qualquer pessoa") e a internet.';render(true)}}};
+ conectar:async()=>{const p=P(),D=p.D;if(p.saving)return;let c;
+  if(D.t==='gh'){const tok=String(D.tok||'').trim(),repo=String(D.repo||'').trim().replace(/^https:\/\/github\.com\//,'').replace(/\/+$/,'');
+   if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tok)){p.err='Cole a chave inteira. Ela começa com github_pat_';render(true);return}
+   if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){p.err='O repositório tem que ser assim: usuario/estilosa-dados';render(true);return}c={t:'gh',tok,repo}}
+  else{const u=String(D.u||'').trim(),k=String(D.k||'').trim();
+   if(!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[^/]+\/exec$/.test(u)&&!/^http:\/\/127\.0\.0\.1:\d+\//.test(u)){p.err='O endereço precisa ser do tipo https://script.google.com/macros/s/…/exec';render(true);return}
+   if(!k){p.err='Cole a senha.';render(true);return}c={t:'gas',u,k}}
+  p.saving=1;p.err='';render(true);
+  try{const j=await api({a:'tudo'},c);const troca=!CFG||CFG.t!==c.t||(c.t==='gh'?CFG.repo!==c.repo:CFG.u!==c.u);if(troca&&FILA.length&&CFG){p.saving=0;p.err='Ainda tem alterações esperando internet. Conecte à internet, espere sumir o aviso lá em cima e tente de novo.';render(true);return}CFG=c;guarda(K_CFG,CFG);base(j.dados);SYNC.err='';EST='pronto';p.saving=0;stack=[{n:'inicio',p:{}}];setHash('inicio',1);render(true);toast('Conectado!');flush()}
+  catch(e){p.saving=0;p.err=e.code==='senha'?(c.t==='gh'?'Essa chave não tem acesso. Confira se ela pode ler e escrever (Contents) no repositório.':'A senha não confere.'):e.code==='repo'?'Não achei o repositório. Confira o nome e se a chave tem acesso a ele.':c.t==='gh'?'Não consegui conectar. Confira a internet e tente de novo.':'Não consegui conectar. Confira o endereço, a implantação ("Qualquer pessoa") e a internet.';render(true)}}};
 
 /* ---------- cópia em Excel ---------- */
 function loadX(){return new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=no;document.head.appendChild(s)})}
@@ -720,8 +768,8 @@ document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG')
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('.ov');if(o){o.remove();o._done&&o._done()}}});
 
 /* ---------- partida ---------- */
-{const hp=new URLSearchParams(location.hash.slice(1));if(hp.get('u')&&hp.get('k')){guarda(K_CFG,{u:hp.get('u'),k:hp.get('k')});try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
-CFG=pega(K_CFG);FILA=pega(K_FILA)||[];SYNC.last=pega('estilosa.ultima')||0;
+{const hp=new URLSearchParams(location.hash.slice(1));if(hp.get('gh')){guarda(K_CFG,{t:'gh',tok:hp.get('gh'),repo:hp.get('r')||'guimaraesbrayan7-stack/estilosa-dados'});try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}else if(hp.get('u')&&hp.get('k')){guarda(K_CFG,{t:'gas',u:hp.get('u'),k:hp.get('k')});try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
+CFG=pega(K_CFG);if(CFG&&!CFG.t)CFG.t='gas';FILA=pega(K_FILA)||[];SYNC.last=pega('estilosa.ultima')||0;
 {const c=pega(K_CACHE);if(c){S.pecas=c.pecas||[];S.alugueis=c.alugueis||[];S.despesas=c.despesas||[];S.config=c.config||{};S.planilha=c.planilha||'';EST='pronto'}}
 {const h=location.hash.slice(1);if(!CFG)stack=[{n:'setup',p:{}}];else if(TOP.includes(h))stack=[{n:h,p:{}}];else setHash('inicio',1)}
 render(true);
