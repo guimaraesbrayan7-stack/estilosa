@@ -24,6 +24,25 @@ O app funciona como um aplicativo instalado no Android: tem ícone próprio, abr
 
 > Não mande a chave para ninguém além dela. Se vazar, apague a chave em `github.com/settings/personal-access-tokens`, crie outra e mande o link novo.
 
+## Avisos no celular
+
+Em **Mais > Avisos no celular**, cada aparelho liga os avisos e escolhe quais quer receber:
+- **Conflito de datas**, na hora em que acontecer.
+- **Bom dia (~8h)**: quem busca, devolve ou está atrasada hoje.
+- **Véspera (~19h)**: quem busca e devolve amanhã.
+- **Fechamento do mês**, no dia 1º.
+- **Nova reserva de outro aparelho** (vem desligado).
+- **Atualização do app**.
+
+Quem manda os avisos é um robô do GitHub Actions no repositório `estilosa-dados` (`.github/workflows/avisos.yml`). Ele roda quando o app grava algo que pode gerar aviso (o commit vem marcado com `[avisar]`) e nos horários marcados. O GitHub pode atrasar os horários em alguns minutos.
+No **iPhone**, os avisos só funcionam com o app colocado na Tela de Início (Safari > Compartilhar > Adicionar à Tela de Início).
+
+## Publicar uma atualização do app
+
+1. Mude `VERSAO` no `index.html` e o `v` do `versao.json` para o mesmo valor (ex.: `2026-12-10.1`), e escreva em `notas` o que mudou.
+2. Quem estiver com o app aberto vê a faixa **"Atualização disponível"**.
+3. Para avisar no celular também, atualize `avisos/atualizacao.json` no `estilosa-dados` com o mesmo `v` e um commit com `[avisar]` na mensagem.
+
 ## Bom saber
 
 - **Cópia de segurança:** cada alteração vira uma versão no histórico do `estilosa-dados`. Pelo app também dá para baixar tudo em Excel, em **Mais > Baixar cópia em Excel**.

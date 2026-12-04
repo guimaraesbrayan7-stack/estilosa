@@ -1,7 +1,7 @@
 // Estilosa · Aluguéis — guarda o app no celular para abrir rápido e sem internet.
 // Os dados NÃO passam por aqui: ficam no próprio app e na planilha do Google.
-const V = 'estilosa-v2';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png'];
+const V = 'estilosa-v3';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/badge-96.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -33,5 +33,24 @@ self.addEventListener('fetch', e => {
       return hit || net;
     }));
   }
-  // Todo o resto (planilha do Google, fotos, WhatsApp) vai direto para a internet.
+  // Todo o resto (dados, fotos, WhatsApp) vai direto para a internet.
+});
+
+// Avisos no celular (mandados pelo robô do repositório estilosa-dados)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'Estilosa', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Estilosa', {
+    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', lang: 'pt-BR',
+    tag: d.tag || undefined, renotify: !!d.tag, data: { abrir: d.abrir || 'inicio' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const abrir = (e.notification.data && e.notification.data.abrir) || 'inicio';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) { if ('focus' in c) { c.postMessage({ abrir }); return c.focus(); } }
+    return self.clients.openWindow('./?abrir=' + encodeURIComponent(abrir));
+  }));
 });

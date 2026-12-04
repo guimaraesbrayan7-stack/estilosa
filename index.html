@@ -215,6 +215,8 @@ input::placeholder,textarea::placeholder{color:#8a7f6d}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #toast button{border:0;background:#1b1307;color:var(--gold2);border-radius:10px;padding:8px 14px;font-weight:800;min-height:44px;flex:none}
 body.isform #toast{bottom:calc(100px + var(--sb))}
+#upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:25;display:flex;gap:12px;align-items:center;background:var(--gold);color:#1b1307;border-radius:14px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.55);width:max-content;max-width:calc(100vw - 24px)}
+#upd small{display:block;font-weight:600;font-size:14px}#upd button{background:#1b1307;color:var(--gold2);border:0;border-radius:10px;min-height:44px;padding:0 14px;font-weight:800;flex:none}
 .state{text-align:center;padding:48px 10px;color:var(--mut)}
 .state h2{color:var(--ink);font-size:26px;margin-bottom:10px}
 .banner{background:var(--ambbg);color:var(--amb);border-radius:12px;padding:10px 14px;font-weight:700;margin-bottom:12px;font-size:15.5px}
@@ -239,7 +241,9 @@ store:'<path d="M4 9.5V20h16V9.5M3 4h18l-1.2 5.5H4.2z"/><path d="M9.5 20v-5h5v5"
 down:'<path d="M12 3.5v12M7 11l5 5 5-5M4 20.5h16"/>',
 cam:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/>',
 chev:'<path d="m9 5 7 7-7 7"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
-check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>'};
+check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>'};
+const VERSAO='2026-12-04.4';
+const VAPID='BFZD-zAJBNQwk7jPhzJTc2gL7AP4dZQNbgBPQKzE41xb6PwK48rJ2iW552ik3WcyPpdtsDkYCvbHXOFGuMYgQSs';
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1']];
 const PAGS=['Pix','Dinheiro','Cartão de débito','Cartão de crédito'];
@@ -278,7 +282,7 @@ const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 
 /* ---------- estado e dados ---------- */
-const S={pecas:[],alugueis:[],despesas:[],config:{},got:{},fresh:{}};
+const S={pecas:[],alugueis:[],despesas:[],aparelhos:[],config:{},got:{},fresh:{}};
 let RO=false,EST='carregando',SLOW=false,CFG=null,FILA=[],INSTALL=null;const SYNC={on:false,err:'',last:0};
 const K_CFG='estilosa.cfg',K_CACHE='estilosa.dados',K_FILA='estilosa.fila';
 let stack=[{n:'inicio',p:{}}];
@@ -334,7 +338,7 @@ function go(n,p={}){if(!SC[n])n='inicio';closeOv();if(TOP.includes(n)){stack=[{n
 function replaceTop(n,p={}){stack[stack.length-1]={n,p};setHash(n+'-'+stack.length,1);scrollTo(0,0);render(true)}
 function back(){const n=stack.length;if(n<=1){go('inicio');return}
  if(location.hash==='#'+cur().n+'-'+n){try{history.back()}catch(e){}setTimeout(()=>{if(stack.length===n){stack.pop();render(true)}},450)}else{stack.pop();render(true)}}
-addEventListener('hashchange',()=>{const m=location.hash.slice(1).match(/^([a-z]+)(?:-(\d+))?$/);if(!m)return;const d=m[2]?+m[2]:1;if(d<stack.length){stack=stack.slice(0,d);closeOv();render(true)}else if(d===1&&TOP.includes(m[1])&&cur().n!==m[1]){stack=[{n:m[1],p:{}}];closeOv();render(true)}});
+addEventListener('hashchange',()=>{const m=location.hash.slice(1).match(/^([a-z]+)(?:-(\d+))?$/);if(!m)return;const d=m[2]?+m[2]:1;if(d===1&&TOP.includes(m[1])){if(stack.length>1||cur().n!==m[1]){stack=[{n:m[1],p:{}}];closeOv();render(true)}}else if(d<stack.length){stack=stack.slice(0,d);closeOv();render(true)}});
 
 /* ---------- gravação: celular primeiro, planilha do Google depois ---------- */
 const guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -343,7 +347,8 @@ const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 const newId=()=>rid();
 const strip=a=>{const o=JSON.parse(JSON.stringify(a));delete o.id;return o};
 const agora=()=>new Date().toISOString();
-const salvaCache=()=>guarda(K_CACHE,{pecas:S.pecas,alugueis:S.alugueis,despesas:S.despesas,config:S.config,planilha:S.planilha||''});
+const salvaCache=()=>guarda(K_CACHE,{pecas:S.pecas,alugueis:S.alugueis,despesas:S.despesas,aparelhos:S.aparelhos,config:S.config,planilha:S.planilha||''});
+const APARELHO=(()=>{let id=pega('estilosa.aparelho');if(!id||!/^[a-z0-9]{8,40}$/.test(id)){id=rid();guarda('estilosa.aparelho',id)}return id})();
 function aplicar(op){if(op.op==='set'&&S[op.col]){const L=S[op.col],doc=Object.assign({id:op.id},op.data),i=L.findIndex(x=>x.id===op.id);if(i>=0)L[i]=doc;else L.push(doc)}
  else if(op.op==='del'&&S[op.col])S[op.col]=S[op.col].filter(x=>x.id!==op.id);else if(op.op==='cfg')S.config=Object.assign({},op.data)}
 function enviar(op){if(RO){toast('Sua conta só pode ver.');return Promise.resolve(false)}op.q=rid();FILA.push(op);guarda(K_FILA,FILA);aplicar(op);salvaCache();later();pinta();setTimeout(flush,30);return Promise.resolve(true)}
@@ -359,7 +364,7 @@ const ghErr=r=>r.status===401?'senha':r.status===403?(r.headers.get('x-ratelimit
 function b64e(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
 function b64d(x){const s=atob(String(x).replace(/\s/g,'')),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new TextDecoder().decode(u)}
 const blobB64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)});
-const dbVazio=()=>({pecas:[],alugueis:[],despesas:[],config:{nome:'Estilosa',whatsapp:'',pix:''}});
+const dbVazio=()=>({pecas:[],alugueis:[],despesas:[],aparelhos:[],config:{nome:'Estilosa',whatsapp:'',pix:''}});
 async function ghLer(c){const r=await gh(c,'db.json');
  if(r.status===404){const rr=await gh(c,'');if(!rr.ok)throw{code:ghErr(rr)};return{d:dbVazio(),sha:null}}
  if(!r.ok)throw{code:ghErr(r)};const j=await r.json();let txt;
@@ -367,8 +372,9 @@ async function ghLer(c){const r=await gh(c,'db.json');
  let d;try{d=JSON.parse(txt)}catch(e){throw{code:'resposta'}}return{d:Object.assign(dbVazio(),d),sha:j.sha}}
 function aplicarEm(d,op){if(op.op==='set'&&Array.isArray(d[op.col])){const doc=Object.assign({id:op.id},op.data),i=d[op.col].findIndex(x=>x.id===op.id);if(i>=0)d[op.col][i]=doc;else d[op.col].push(doc)}
  else if(op.op==='del'&&Array.isArray(d[op.col]))d[op.col]=d[op.col].filter(x=>x.id!==op.id);else if(op.op==='cfg')d.config=Object.assign({},op.data)}
-async function ghGravar(c,ops){for(let n=0;n<6;n++){const{d,sha}=await ghLer(c);for(const op of ops)aplicarEm(d,op);
-  const body={message:'app: '+ops.length+' alteração(ões)',content:b64e(JSON.stringify(d,null,1))};if(sha)body.sha=sha;
+function avisar(d,ops){const m=new Map(d.alugueis.map(x=>[x.id,x]));return ops.some(op=>{if(op.col==='aparelhos')return true;if(op.col!=='alugueis'||op.op!=='set')return false;const a=m.get(op.id),b=op.data||{};return!a||a.retirada!==b.retirada||a.devolucao!==b.devolucao||a.pecaId!==b.pecaId||(a.situacao!==b.situacao&&(a.situacao==='Cancelado'||a.situacao==='Devolvido'))})}
+async function ghGravar(c,ops){for(let n=0;n<6;n++){const{d,sha}=await ghLer(c);const av=avisar(d,ops);for(const op of ops)aplicarEm(d,op);
+  const body={message:'app: '+ops.length+' alteração(ões)'+(av?' [avisar]':''),content:b64e(JSON.stringify(d,null,1))};if(sha)body.sha=sha;
   const r=await gh(c,'db.json',{method:'PUT',body:JSON.stringify(body),headers:{'Content-Type':'application/json'}});
   if(r.ok){for(const op of ops)if(op.op==='delfoto')ghApagaFoto(c,op.id);return d}
   if(r.status===409||r.status===422){await espera(500+Math.random()*900);continue}throw{code:ghErr(r)}}
@@ -393,8 +399,12 @@ async function api(body,cfg){const c=cfg||CFG;if(!c)throw{code:'config'};
  try{const r=await fetch(c.u,{method:'POST',body:JSON.stringify(Object.assign({k:c.k},body)),headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ctl.signal,redirect:'follow'});
   let j;try{j=await r.json()}catch(e){throw{code:'resposta'}}if(!j||j.ok!==true)throw{code:(j&&j.erro)||'erro'};return j}
  catch(e){throw e&&e.code?e:{code:'rede'}}finally{clearTimeout(t)}}
-function base(d){S.pecas=Array.isArray(d.pecas)?d.pecas:[];S.alugueis=Array.isArray(d.alugueis)?d.alugueis:[];S.despesas=Array.isArray(d.despesas)?d.despesas:[];S.config=d.config||{};S.planilha=d.planilha||'';
- for(const op of FILA)aplicar(op);salvaCache();SYNC.last=Date.now();guarda('estilosa.ultima',SYNC.last)}
+function chavesConf(){const ks=[];for(const a of S.alugueis){if(a.situacao==='Cancelado'||a.situacao==='Devolvido')continue;for(const c of choques(a.pecaId,a.retirada,a.devolucao,a.id))if(c.grave&&a.id<c.a.id)ks.push(a.id+'|'+c.a.id)}return ks}
+function checaConflitos(){const ks=chavesConf(),vistos=pega('estilosa.conflitos');guarda('estilosa.conflitos',ks);if(!Array.isArray(vistos))return;const novo=ks.find(k=>!vistos.includes(k));if(!novo||document.querySelector('.ov'))return;
+ const[i1,i2]=novo.split('|'),a=S.alugueis.find(x=>x.id===i1),b=S.alugueis.find(x=>x.id===i2);if(!a||!b)return;
+ ask({t:'Atenção: conflito de datas',txt:`A peça ${a.codigo} ficou com ${first(a.cliente)} (${dm(a.retirada)} a ${dm(a.devolucao)}) e com ${first(b.cliente)} (${dm(b.retirada)} a ${dm(b.devolucao)}). Abra e troque a peça ou as datas de uma delas.`,ok:'Ver o aluguel',no:'Depois'}).then(ok=>{if(ok)go('aluguel',{id:a.id})})}
+function base(d){S.aparelhos=Array.isArray(d.aparelhos)?d.aparelhos:[];S.pecas=Array.isArray(d.pecas)?d.pecas:[];S.alugueis=Array.isArray(d.alugueis)?d.alugueis:[];S.despesas=Array.isArray(d.despesas)?d.despesas:[];S.config=d.config||{};S.planilha=d.planilha||'';
+ for(const op of FILA)aplicar(op);salvaCache();SYNC.last=Date.now();guarda('estilosa.ultima',SYNC.last);setTimeout(checaConflitos,300)}
 let flushing=false,retryT=0;
 async function flush(){if(flushing||!CFG||!FILA.length)return;flushing=true;SYNC.on=true;pinta();const lote=FILA.slice(0,40);
  try{const j=await api({a:'gravar',ops:lote.map(o=>{const x=Object.assign({},o);delete x.q;return x})});const ids=new Set(lote.map(o=>o.q));FILA=FILA.filter(o=>!ids.has(o.q));guarda(K_FILA,FILA);base(j.dados);SYNC.err=''}
@@ -447,6 +457,7 @@ function scInicio(){const t=hoje(),m=t.slice(0,7),A=S.alugueis,ret=A.filter(a=>a
  const vazio=!S.pecas.length&&!A.length;
  return`<section class="hero"><svg class="tag" viewBox="0 0 140 140" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a6"/><stop offset="1" stop-color="#a87d2c"/></linearGradient></defs><path d="M22 4C40 14 52 30 62 52" fill="none" stroke="#f2d993" stroke-width="1.6"/><g transform="rotate(22 92 82)"><path d="M58 44h52a7 7 0 0 1 7 7v62a7 7 0 0 1-7 7H58a7 7 0 0 1-7-7V60z" fill="url(#gg)"/><path d="M58 44 51 60" stroke="#7d5c1e" stroke-width="1.2" fill="none"/><circle cx="66" cy="57" r="5.5" fill="#1f1912"/><path d="M70 98h34M74 106h26" stroke="#5a4214" stroke-width="2" stroke-linecap="round"/><text x="87" y="88" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-size="25" font-weight="700" fill="#2a1f0c">E</text></g></svg>
  <p class="dt">${esc(cap(longo(t)))}</p><h2>${sd}</h2>${RO?'':`<button class="btn gold big" data-go="novo">${ic('plus')} Novo aluguel</button>`}</section>
+ ${GHM()&&pushOk()&&!meuAp()&&!pega('estilosa.semAvisos')&&!vazio?`<div class="acts"><p class="empty" style="text-align:left"><b style="color:var(--ink)">Quer receber avisos no celular?</b><br>Conflito de datas, quem busca e devolve hoje e o lucro do mês.</p><div class="two"><button class="btn gold" data-go="avisos">${ic('bell')} Ligar avisos</button><button class="btn line" data-act="naoAvisos">Agora não</button></div></div>`:''}
  ${INSTALL?`<div class="acts"><button class="btn line" data-act="instalar">${ic('down')} Instalar o app no celular</button></div>`:''}
  ${vazio?`<div class="acts"><p class="empty" style="text-align:left"><b style="color:var(--ink)">Bem-vinda ao app da ${esc(loja())}!</b><br>Primeiro cadastre as peças, com foto. Depois é só tocar em <b>Novo aluguel</b> sempre que uma cliente fechar.</p>${RO?'':`<button class="btn line" data-go="pform">${ic('cam')} Cadastrar a primeira peça</button>`}</div>`:''}
  <div class="kpis"><button class="kpi" data-go="alugueis" data-f="ativos"><b>${ret.length}</b><span>com clientes agora</span></button><button class="kpi" data-go="alugueis" data-f="ativos"><b>${res.length}</b><span>reservas marcadas</span></button><button class="kpi" data-go="alugueis" data-f="receber"><b>${esc(brl(receber))}</b><span>a receber</span></button><button class="kpi${luc<0?' alert':''}" data-go="resumo"><b>${esc(brl(luc))}</b><span>lucro de ${esc(mesNm(m))}</span></button></div>
@@ -547,7 +558,7 @@ async function salvarA(p){const D=p.D;for(let s=1;s<=4;s++){const e=vNovo(s,p);i
  const x=peca(D.pecaId),old=p.edit?S.alugueis.find(a=>a.id===p.id):null,valor=r2(num(D.valor)),pago=r2(num(D.pago)),now=agora();
  let sit=p.edit?D.situacao:(D.levando&&D.retirada<=hoje()?'Retirado':'Reservado');
  const pags=old&&Array.isArray(old.pagamentos)?old.pagamentos.slice():[];const dif=r2(pago-(old?num(old.pago):0));if(dif)pags.push({data:hoje(),valor:dif,forma:D.pagamento||''});
- const doc={cliente:String(D.cliente).trim(),telefone:dig(D.telefone),pecaId:x.id,codigo:x.codigo,pecaNome:x.nome||'',categoria:x.categoria||'',retirada:D.retirada,devolucao:D.devolucao,situacao:sit,valor,pago,pagamento:D.pagamento||'',obs:String(D.obs||'').trim(),pagamentos:pags.slice(-60),criadoEm:(old&&old.criadoEm)||now,atualizadoEm:now};
+ const doc={cliente:String(D.cliente).trim(),telefone:dig(D.telefone),pecaId:x.id,codigo:x.codigo,pecaNome:x.nome||'',categoria:x.categoria||'',retirada:D.retirada,devolucao:D.devolucao,situacao:sit,valor,pago,pagamento:D.pagamento||'',obs:String(D.obs||'').trim(),pagamentos:pags.slice(-60),origem:(old&&old.origem)||APARELHO,criadoEm:(old&&old.criadoEm)||now,atualizadoEm:now};
  const id=p.edit?p.id:newId('alugueis');p.saving=1;render(true);const ok=await put('alugueis',id,doc);p.saving=0;
  if(!ok){render(true);return}if(p.edit){toast('Alterações salvas');back()}else replaceTop('aluguel',{id,novo:1})}
 
@@ -609,7 +620,7 @@ function scResumo(p){const m=p.m||hoje().slice(0,7),y=m.slice(0,4),F=fat(m),d=de
 
 /* ---------- MAIS, DESPESAS, CLIENTES, AJUSTES, AJUDA ---------- */
 function scMais(){const R=(go,i,t,s,extra='')=>`<button class="mr-row" ${go}>${ic(i)}<span>${t}<small>${s}</small></span>${ic('chev','chv')}</button>`;
- return`<div class="list">${R('data-go="despesas"','cash','Despesas','Lavanderia, costureira, compras…')}${R('data-go="clientes"','users','Clientes','Quem já alugou, quanto gastou, quem deve')}${R('data-go="alugueis" data-f="agenda"','cal','Agenda do mês','Quem busca e devolve em cada dia')}${R('data-go="ajuda"','help','Como usar o app','Passo a passo, bem explicado')}${RO?'':R('data-go="ajustes"','store','Dados da loja','Nome, WhatsApp e chave Pix das mensagens')}${R('data-act="exportar"','down','Baixar cópia em Excel','Guarda tudo numa planilha')}</div>
+ return`<div class="list">${R('data-go="despesas"','cash','Despesas','Lavanderia, costureira, compras…')}${R('data-go="clientes"','users','Clientes','Quem já alugou, quanto gastou, quem deve')}${R('data-go="alugueis" data-f="agenda"','cal','Agenda do mês','Quem busca e devolve em cada dia')}${GHM()?R('data-go="avisos"','bell','Avisos no celular',meuAp()&&meuAp().sub?'Ligados neste aparelho':'Conflitos, quem busca hoje e mais'):''}${R('data-go="ajuda"','help','Como usar o app','Passo a passo, bem explicado')}${RO?'':R('data-go="ajustes"','store','Dados da loja','Nome, WhatsApp e chave Pix das mensagens')}${R('data-act="exportar"','down','Baixar cópia em Excel','Guarda tudo numa planilha')}</div>
  <h3 class="sec">Para o Brayan</h3><div class="list">${R('data-act="sincronizar"','down','Atualizar agora',SYNC.last?'Última vez: '+new Date(SYNC.last).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(FILA.length?' · '+FILA.length+' esperando internet':' · tudo enviado'):'Ainda não sincronizou')}${GHM()&&/^[\w.-]+\/[\w.-]+$/.test(CFG.repo)?`<a class="mr-row" href="https://github.com/${esc(CFG.repo)}" target="_blank" rel="noopener">${ic('store')}<span>Ver os dados no GitHub<small>${esc(CFG.repo)}</small></span>${ic('chev','chv')}</a>`:/^https:\/\/docs\.google\.com\//.test(S.planilha||'')?`<a class="mr-row" href="${esc(S.planilha)}" target="_blank" rel="noopener">${ic('store')}<span>Abrir a planilha no Google<small>Onde os dados ficam guardados</small></span>${ic('chev','chv')}</a>`:''}${R('data-go="setup"','help','Conexão dos dados',GHM()?'Chave do GitHub':'Endereço do Apps Script e senha')}</div>`}
 function scDespesas(p){const m=p.m||hoje().slice(0,7),L=S.despesas.filter(x=>String(x.data||'').slice(0,7)===m).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
  return mnav(m,'dm')+`<div class="bigv"><small>Despesas de ${esc(mesNm(m))}</small><b>${esc(brl(desp(m)))}</b><p>${L.length} lançamento(s)</p></div>${RO?'':`<div class="acts"><button class="btn gold" data-go="dform" data-m="${m}">${ic('plus')} Lançar despesa</button></div>`}
@@ -652,7 +663,29 @@ function scAjuda(){const Q=(t,b)=>`<details><summary>${t}</summary><div>${b}</di
 /* ---------- telas ---------- */
 const SC={inicio:{t:'',h:scInicio},alugueis:{t:'Aluguéis',h:scAlugueis,l:lsAlugueis},pecas:{t:'Peças',h:scPecas,l:lsPecas},resumo:{t:'Resumo',h:scResumo},mais:{t:'Mais',h:scMais},
  aluguel:{t:'Aluguel',h:scAluguel},novo:{t:p=>p.edit?'Editar aluguel':'Novo aluguel',form:1,h:scNovo,l:lsNovo},peca:{t:'Peça',h:scPeca},pform:{t:p=>p.edit?'Editar peça':'Nova peça',form:1,h:scPForm},
- despesas:{t:'Despesas',h:scDespesas},dform:{t:p=>p.edit?'Editar despesa':'Nova despesa',form:1,h:scDForm},clientes:{t:'Clientes',h:scClientes,l:lsClientes},cliente:{t:'Cliente',h:scCliente},ajuda:{t:'Como usar',h:scAjuda},ajustes:{t:'Dados da loja',form:1,h:scAjustes},setup:{t:'Conectar aos dados',form:1,h:scSetup}};
+ despesas:{t:'Despesas',h:scDespesas},dform:{t:p=>p.edit?'Editar despesa':'Nova despesa',form:1,h:scDForm},clientes:{t:'Clientes',h:scClientes,l:lsClientes},cliente:{t:'Cliente',h:scCliente},ajuda:{t:'Como usar',h:scAjuda},ajustes:{t:'Dados da loja',form:1,h:scAjustes},setup:{t:'Conectar aos dados',form:1,h:scSetup},avisos:{t:'Avisos no celular',form:1,h:scAvisos}};
+const TIPOS=[['conflito','Conflito de datas','Na hora em que a mesma peça ficar com duas clientes nas mesmas datas.'],['manha','Bom dia, por volta das 8h','Quem busca, quem devolve e quem está atrasada no dia.'],['vespera','Véspera, por volta das 19h','Quem busca e devolve amanhã, pra mandar o lembrete.'],['mes','Fechamento do mês','No dia 1º, o lucro do mês que passou.'],['novos','Nova reserva de outro aparelho','Pra acompanhar o que é lançado em outro celular.'],['atualizacao','Atualização do app','Quando sair uma versão nova do app.']];
+const TPAD={conflito:true,manha:true,vespera:true,mes:true,novos:false,atualizacao:true};
+const meuAp=()=>(S.aparelhos||[]).find(a=>a.id===APARELHO);
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const ehIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
+const chaveV=b=>{const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u};
+const swPronto=()=>Promise.race([navigator.serviceWorker.ready,espera(8000).then(()=>{throw new Error('o app ainda não foi instalado direito; abra de novo com internet')})]);
+function scAvisos(p){const me=meuAp();if(!p.init){p.init=1;const t=Object.assign({},TPAD,me&&me.tipos||{});p.D=Object.assign({nome:me?me.nome:''},t)}const D=p.D;
+ if(!GHM())return'<p class="empty">Os avisos no celular funcionam quando os dados estão no GitHub.</p>';
+ if(!pushOk())return`<p class="warn">${ehIOS()?'No iPhone, primeiro coloque o app na Tela de Início (no Safari: Compartilhar > Adicionar à Tela de Início) e abra o app por lá. Depois volte aqui.':'Este navegador não recebe avisos. Abra o app pelo Chrome.'}</p>`;
+ const perm=Notification.permission,on=!!(me&&me.sub);
+ return`${perm==='denied'?'<p class="warn">Os avisos estão bloqueados neste celular. Libere em Configurações > Apps > Estilosa (ou Chrome) > Notificações e volte aqui.</p>':''}
+ <p class="${on?'ok':'banner'}">${on?ic('check')+' Avisos ligados neste aparelho':'Avisos desligados neste aparelho'}</p>
+ <label class="f"><span>Nome deste aparelho</span><input data-k="nome" value="${val(D,'nome')}" placeholder="Ex.: Celular da loja"></label>
+ <div class="f"><span>O que avisar</span></div>${TIPOS.map(([k,t,d])=>`<label class="ck"><input type="checkbox" data-k="${k}" ${D[k]?'checked':''}><span><b>${t}</b><br><small style="color:var(--mut);font-weight:600">${d}</small></span></label>`).join('')}
+ ${on?`<div class="acts"><button class="btn line" data-act="testeAviso">${ic('bell')} Mandar um aviso de teste</button><button class="btn dline" data-act="desligaAvisos">Desligar avisos neste aparelho</button></div><p class="hint">O aviso de teste chega em 1 ou 2 minutos.</p>`:''}
+ ${errBox(p)}<div class="bar"><div><button class="btn gold" data-act="${on?'salvaAvisos':'ativarAvisos'}" ${p.saving?'disabled':''}>${p.saving?'Ligando…':on?'Salvar escolhas':'Ligar avisos neste aparelho'}</button></div></div>`}
+const tiposDe=D=>{const t={};for(const[k]of TIPOS)t[k]=!!D[k];return t};
+let novaVersao=null;
+async function checaVersao(){if(location.protocol!=='https:'&&location.hostname!=='127.0.0.1')return;try{const r=await fetch('versao.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==VERSAO){novaVersao=j;mostraVersao()}}catch(e){}}
+function mostraVersao(){if(!novaVersao)return;let el=$('#upd');if(!el){el=document.createElement('div');el.id='upd';el.setAttribute('role','status');document.body.appendChild(el)}el.innerHTML=`<span><b>Atualização disponível</b>${novaVersao.notas?`<small>${esc(novaVersao.notas)}</small>`:''}</span><button type="button" data-act="atualizarApp">Atualizar</button>`}
+function abrir(x){x=String(x||'');const m=x.match(/^aluguel:([A-Za-z0-9_-]{1,64})$/);if(m){go('inicio');go('aluguel',{id:m[1]});return}if(TOP.includes(x))go(x)}
 function scSetup(p){if(!p.init){p.init=1;p.D={t:CFG&&CFG.t==='gas'?'gas':'gh',tok:CFG&&CFG.tok||'',repo:CFG&&CFG.repo||'guimaraesbrayan7-stack/estilosa-dados',u:CFG&&CFG.u||'',k:CFG&&CFG.k||''}}const D=p.D,o={autocapitalize:'off',autocomplete:'off',spellcheck:'false'},at=' autocapitalize="off" autocomplete="off" spellcheck="false"';
  return`<p class="hint">Feito uma vez só, pelo Brayan.</p><div class="chips wrap" style="margin:6px 0 4px"><button class="chip ${D.t==='gh'?'on':''}" data-act="sk" data-k2="t" data-v="gh">GitHub</button><button class="chip ${D.t==='gas'?'on':''}" data-act="sk" data-k2="t" data-v="gas">Planilha do Google</button></div>
  ${D.t==='gh'?`<label class="f"><span>Chave do GitHub (token)</span><input data-k="tok" value="${val(D,'tok')}" placeholder="github_pat_…"${at}></label>
@@ -729,6 +762,17 @@ const ACT={
  saveCfg:async()=>{const p=P(),D=p.D;if(p.saving)return;if(D.whatsapp&&!telOk(D.whatsapp)){p.err='O WhatsApp precisa ter DDD. Ex.: (27) 99733-3789';render(true);return}p.saving=1;render(true);
   const ok=await put('config','loja',{nome:String(D.nome||'').trim()||'Estilosa',whatsapp:dig(D.whatsapp),pix:String(D.pix||'').trim(),atualizadoEm:agora()});p.saving=0;if(ok){toast('Dados salvos');back()}else render(true)},
  exportar:b=>exportar(b),
+ naoAvisos:()=>{guarda('estilosa.semAvisos',1);render(true)},
+ atualizarApp:async()=>{const b=$('#upd button');if(b){b.disabled=true;b.textContent='Atualizando…'}try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()},
+ ativarAvisos:async()=>{const p=P();if(p.saving)return;p.err='';
+  try{const perm=await Notification.requestPermission();if(perm!=='granted'){p.err='Os avisos não foram permitidos. Toque de novo e escolha Permitir.';render(true);return}
+   p.saving=1;render(true);const reg=await swPronto();let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:chaveV(VAPID)});
+   const j=sub.toJSON(),me=meuAp(),now=agora();await put('aparelhos',APARELHO,{nome:String(p.D.nome||'').trim()||'Aparelho',sub:{endpoint:j.endpoint,keys:j.keys},tipos:tiposDe(p.D),teste:now,criadoEm:(me&&me.criadoEm)||now,atualizadoEm:now});
+   p.saving=0;render(true);toast('Avisos ligados! Já vai chegar um aviso de teste.')}
+  catch(e){p.saving=0;p.err='Não consegui ligar os avisos neste aparelho'+(e&&e.message?': '+e.message:'.');render(true)}},
+ salvaAvisos:async()=>{const p=P(),me=meuAp();if(!me)return;await put('aparelhos',APARELHO,Object.assign(strip(me),{nome:String(p.D.nome||'').trim()||me.nome||'Aparelho',tipos:tiposDe(p.D),atualizadoEm:agora()}));p.dirty=0;toast('Escolhas salvas');back()},
+ testeAviso:async()=>{const me=meuAp();if(!me)return;await put('aparelhos',APARELHO,Object.assign(strip(me),{teste:agora()}));toast('Pedido enviado. O aviso chega em 1 ou 2 minutos.')},
+ desligaAvisos:async()=>{if(!(await ask({t:'Desligar os avisos?',txt:'Este aparelho para de receber os avisos da loja.',ok:'Desligar',no:'Não'})))return;try{const r=await swPronto(),s=await r.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}await del('aparelhos',APARELHO);toast('Avisos desligados');render(true)},
  sincronizar:()=>{if(!CFG){go('setup');return}SYNC.err='';if(EST==='sem'){EST='carregando';render(true)}if(FILA.length)flush();else atualizar();toast('Atualizando…')},
  instalar:async()=>{if(!INSTALL)return;INSTALL.prompt();try{await INSTALL.userChoice}catch(e){}INSTALL=null;render(false)},
  conectar:async()=>{const p=P(),D=p.D;if(p.saving)return;let c;
@@ -770,7 +814,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.qu
 /* ---------- partida ---------- */
 {const hp=new URLSearchParams(location.hash.slice(1));if(hp.get('gh')){guarda(K_CFG,{t:'gh',tok:hp.get('gh'),repo:hp.get('r')||'guimaraesbrayan7-stack/estilosa-dados'});try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}else if(hp.get('u')&&hp.get('k')){guarda(K_CFG,{t:'gas',u:hp.get('u'),k:hp.get('k')});try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
 CFG=pega(K_CFG);if(CFG&&!CFG.t)CFG.t='gas';FILA=pega(K_FILA)||[];SYNC.last=pega('estilosa.ultima')||0;
-{const c=pega(K_CACHE);if(c){S.pecas=c.pecas||[];S.alugueis=c.alugueis||[];S.despesas=c.despesas||[];S.config=c.config||{};S.planilha=c.planilha||'';EST='pronto'}}
+{const c=pega(K_CACHE);if(c){S.aparelhos=c.aparelhos||[];S.pecas=c.pecas||[];S.alugueis=c.alugueis||[];S.despesas=c.despesas||[];S.config=c.config||{};S.planilha=c.planilha||'';EST='pronto'}}
 {const h=location.hash.slice(1);if(!CFG)stack=[{n:'setup',p:{}}];else if(TOP.includes(h))stack=[{n:h,p:{}}];else setHash('inicio',1)}
 render(true);
 if(CFG){atualizar();flush()}
@@ -781,6 +825,10 @@ addEventListener('offline',()=>pinta());
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e;later()});
 addEventListener('appinstalled',()=>{INSTALL=null;later()});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+{const q=new URLSearchParams(location.search),ab=q.get('abrir');if(ab){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}if(CFG&&EST==='pronto')setTimeout(()=>abrir(ab),50)}}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.abrir)abrir(e.data.abrir)});
+setTimeout(checaVersao,2500);setInterval(()=>{if(document.visibilityState==='visible')checaVersao()},30*60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checaVersao()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
