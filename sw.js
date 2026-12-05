@@ -1,5 +1,5 @@
 // Estilosa · Aluguéis — guarda o app no celular para abrir rápido e sem internet.
-// Os dados NÃO passam por aqui: ficam no próprio app e na planilha do Google.
+// Os dados NÃO passam por aqui: ficam no próprio app e no repositório estilosa-dados do GitHub.
 const V = 'estilosa-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/badge-96.png'];
 
@@ -17,6 +17,8 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
+  // Vídeos do "Como usar": vão direto para a internet (não guarda no celular).
+  if (u.origin === self.location.origin && u.pathname.includes('/videos/')) return;
   // O próprio app: busca a versão nova na internet; sem internet, usa a guardada.
   if (u.origin === self.location.origin) {
     e.respondWith(fetch(r).then(res => {
