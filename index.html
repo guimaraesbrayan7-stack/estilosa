@@ -36,6 +36,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .hb{min-width:48px;min-height:48px;border:0;background:none;color:var(--gold2);font-weight:800;font-size:17px;display:grid;place-items:center;border-radius:12px;padding:0 8px}
 .hb svg{width:28px;height:28px}
 .sy{border:0;font-size:13px;font-weight:800;padding:6px 10px;border-radius:999px;min-height:32px;background:var(--ambbg);color:var(--amb);white-space:nowrap}.sy:empty{display:none}.sy.e{background:var(--redbg);color:var(--red)}
+.pr{display:inline-flex;gap:6px;align-items:center;border:0;background:var(--grnbg);color:var(--grn);font-weight:800;font-size:13px;padding:6px 10px;border-radius:999px;white-space:nowrap;min-height:32px;flex:none}.pr:empty{display:none}.pr i{width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 3px rgba(143,224,174,.25)}
 .ro{font-size:13px;font-weight:800;color:var(--amb);background:var(--ambbg);padding:4px 10px;border-radius:999px}
 main{max-width:640px;margin:0 auto;padding:16px 16px calc(112px + var(--sb))}
 body.isform main{padding-bottom:calc(120px + var(--sb))}
@@ -243,7 +244,7 @@ down:'<path d="M12 3.5v12M7 11l5 5 5-5M4 20.5h16"/>',
 cam:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/>',
 chev:'<path d="m9 5 7 7-7 7"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>'};
-const VERSAO='2026-12-05.4';
+const VERSAO='2026-12-05.5';
 const VAPID='BFZD-zAJBNQwk7jPhzJTc2gL7AP4dZQNbgBPQKzE41xb6PwK48rJ2iW552ik3WcyPpdtsDkYCvbHXOFGuMYgQSs';
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Marrom','MM','#6b4226'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Damas','DM','linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)'],['15 anos','XV','linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1']];
@@ -601,10 +602,11 @@ function scPForm(p){if(!p.init){p.init=1;const x=p.id&&peca(p.id);if(x){p.edit=1
  <label class="f"><span>Valor do aluguel (R$)</span><input inputmode="decimal" data-k="valor" value="${val(D,'valor')}" placeholder="Ex.: 300"></label>`;
  const resto=`<label class="f"><span>Quanto a peça custou (opcional)</span><input inputmode="decimal" data-k="custo" value="${val(D,'custo')}" placeholder="Ex.: 900"></label><p class="hint">Serve para ver quando a peça já se pagou.</p>
  <label class="f"><span>Observações (opcional)</span><textarea data-k="obs" rows="3">${val(D,'obs')}</textarea></label>`;
+ const outro=p.id&&editandoOutro(p.id),aviso=outro?`<p class="warn">${esc(outro.nome)} está editando esta peça agora. Se as duas salvarem, vale a última.</p>`:'';
  const bar=`${errBox(p)}<div class="bar"><div><button class="btn gold" data-act="savePeca" ${p.saving?'disabled':''}>${p.saving?'Salvando…':p.fila?'Salvar e ir para a próxima':'Salvar peça'}</button></div></div>`;
- if(p.fila)return`<p class="hint">${p.semCor?`Confira a cor ou tipo: se trocar, o código muda sozinho (agora: <b>${esc(D.codigo)}</b>).`:`<b>${esc(D.codigo)}</b> · ${esc(D.categoria)}.`} Escreva o nome, o tamanho e o valor. Ao salvar, o app já abre a próxima.</p>${foto}${p.semCor?cor:''}${nome}
+ if(p.fila)return`${aviso}<p class="hint">${p.semCor?`Confira a cor ou tipo: se trocar, o código muda sozinho (agora: <b>${esc(D.codigo)}</b>).`:`<b>${esc(D.codigo)}</b> · ${esc(D.categoria)}.`} Escreva o nome, o tamanho e o valor. Ao salvar, o app já abre a próxima.</p>${foto}${p.semCor?cor:''}${nome}
  <details class="faq" style="margin-top:14px"><summary>Trocar foto${p.semCor?'':', cor'}, código e mais</summary><div>${fbt}${p.semCor?'':cor}${cod}${resto}</div></details>${bar}`;
- return`${foto}${fbt}${cor}${cod}${nome}${resto}${bar}`}
+ return`${aviso}${foto}${fbt}${cor}${cod}${nome}${resto}${bar}`}
 async function compress(file,M=1400,q=.82){const u=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
  const k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k));
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw new Error('blob');return b}finally{URL.revokeObjectURL(u)}}
@@ -701,6 +703,27 @@ function scLote(p){if(!p.init){p.init=1;p.D={categoria:CATS.some(z=>z[0]===p.cat
  <div class="bar"><div><button class="btn gold" data-act="salvaLote" ${!n||p.saving?'disabled':''}>${p.saving?'Enviando…':n?'Cadastrar '+n+' peça(s)':'Escolha as fotos'}</button></div></div>`}
 async function thumbsLote(p){if(p.gerando)return;p.gerando=1;try{for(const a of p.D.arqs.slice()){if(a.thumb||a.ruim)continue;try{a.thumb=URL.createObjectURL(await compress(a.file,320,.7))}catch(e){a.ruim=1}const el=document.querySelector('img[data-ti="'+a.k+'"]');if(el&&a.thumb)el.src=a.thumb}}finally{p.gerando=0}}
 const tiposDe=D=>{const t={};for(const[k]of TIPOS)t[k]=!!D[k];return t};
+/* ---------- quem está usando o app agora ---------- */
+const PRES={outros:[],ultimaEsc:0,estadoEsc:'',ativo:Date.now(),tela:'',t:0,ocupado:0};
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{PRES.ativo=Date.now()},{passive:true,capture:true}));
+const nomeAp=()=>String((meuAp()&&meuAp().nome)||'Outro aparelho').trim().slice(0,30)||'Outro aparelho';
+const TELAS={inicio:'no Início',alugueis:'nos Aluguéis',pecas:'nas Peças',resumo:'no Resumo',mais:'no menu Mais',aluguel:'vendo um aluguel',novo:'lançando um aluguel',peca:'vendo uma peça',lote:'enviando fotos',despesas:'nas Despesas',dform:'lançando uma despesa',clientes:'nas Clientes',cliente:'vendo uma cliente',ajuda:'no Como usar',avisos:'nos Avisos',ajustes:'nos Dados da loja',setup:'conectando'};
+function minhaAtividade(){const c=cur();if(c.n==='pform'&&c.p.id){const x=peca(c.p.id);return{tela:'editando a peça '+((c.p.D&&c.p.D.codigo)||(x&&x.codigo)||''),peca:c.p.id}}return{tela:TELAS[c.n]||'no app',peca:''}}
+async function presLer(){const r=await gh(CFG,'presenca.json');if(r.status===404)return{d:{},sha:null};if(!r.ok)throw{code:ghErr(r)};const j=await r.json();let d={};try{d=JSON.parse(b64d(j.content||''))||{}}catch(e){}return{d,sha:j.sha}}
+async function presenca(forcar){if(!GHM()||EST!=='pronto'||document.visibilityState!=='visible'||!navigator.onLine||PRES.ocupado)return;PRES.ocupado=1;
+ try{let{d,sha}=await presLer();const t=Date.now(),at=minhaAtividade(),est=at.tela+'|'+at.peca,ativo=t-PRES.ativo<180000;
+  if(ativo&&(forcar||est!==PRES.estadoEsc||t-PRES.ultimaEsc>55000)){
+   for(let n=0;n<3;n++){const nd={};for(const[k,v]of Object.entries(d||{}))if(v&&t-Date.parse(v.quando||0)<864e5)nd[k]=v;
+    nd[APARELHO]={nome:nomeAp(),quando:new Date(t).toISOString(),tela:at.tela,peca:at.peca};
+    const body={message:'presença',content:b64e(JSON.stringify(nd))};if(sha)body.sha=sha;
+    const r=await gh(CFG,'presenca.json',{method:'PUT',body:JSON.stringify(body),headers:{'Content-Type':'application/json'}});
+    if(r.ok){d=nd;PRES.ultimaEsc=t;PRES.estadoEsc=est;break}if(r.status===409||r.status===422){await espera(300+Math.random()*700);({d,sha}=await presLer());continue}break}}
+  PRES.outros=Object.entries(d||{}).filter(([k,v])=>k!==APARELHO&&v&&t-Date.parse(v.quando||0)<150000).map(([k,v])=>Object.assign({id:k},v))}
+ catch(e){}finally{PRES.ocupado=0;pintaPres()}}
+function pintaPres(){const el=$('#pres');if(!el)return;const o=PRES.outros;if(!o.length){el.innerHTML='';el.removeAttribute('aria-label');return}
+ const nm=String(o[0].nome||'');el.innerHTML=`<i></i>${esc(o.length>1?o.length+' online':(nm.length>14?nm.slice(0,13)+'…':nm))}`;el.setAttribute('aria-label',o.map(x=>x.nome).join(', ')+' usando o app agora')}
+const editandoOutro=id=>PRES.outros.find(o=>o.peca&&o.peca===id);
+const proxFaltando=(ign)=>{const L=faltando().filter(z=>z.id!==ign);return L.find(z=>!editandoOutro(z.id))||L[0]};
 let novaVersao=null;
 async function checaVersao(){if(location.protocol!=='https:'&&location.hostname!=='127.0.0.1')return;try{const r=await fetch('versao.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==VERSAO){novaVersao=j;mostraVersao()}}catch(e){}}
 function mostraVersao(){if(!novaVersao)return;let el=$('#upd');if(!el){el=document.createElement('div');el.id='upd';el.setAttribute('role','status');document.body.appendChild(el)}el.innerHTML=`<span><b>Atualização disponível</b>${novaVersao.notas?`<small>${esc(novaVersao.notas)}</small>`:''}</span><button type="button" data-act="atualizarApp">Atualizar</button>`}
@@ -716,7 +739,7 @@ function lst(){const el=$('#lst'),sc=SC[cur().n];if(el&&sc&&sc.l)el.innerHTML=sc
 let rq=0;const later=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;render(false)})};
 function render(force){const c=cur(),sc=SC[c.n]||SC.inicio,tt=typeof sc.t==='function'?sc.t(c.p):sc.t;document.body.classList.toggle('isform',!!sc.form);
  const left=stack.length>1?(sc.form?'<button class="hb" data-act="cancelar">Cancelar</button>':`<button class="hb" data-act="voltar" aria-label="Voltar">${ic('back')}</button>`):'';
- HD.innerHTML=(c.n==='inicio'?`<h1 class="brand">${esc(loja())}</h1>`:`${left}<h1>${esc(tt)}</h1>`)+'<button id="sync" class="sy" data-act="sincronizar" aria-live="polite"></button>';pinta();
+ HD.innerHTML=(c.n==='inicio'?`<h1 class="brand">${esc(loja())}</h1>`:`${left}<h1>${esc(tt)}</h1>`)+'<button id="pres" class="pr" data-act="verPresenca"></button><button id="sync" class="sy" data-act="sincronizar" aria-live="polite"></button>';pinta();pintaPres();const ck=c.n+'|'+(c.p.id||'');if(ck!==PRES.tela){PRES.tela=ck;clearTimeout(PRES.t);PRES.t=setTimeout(()=>presenca(false),1200)}
  const tab=TOP.includes(c.n)?c.n:({setup:'mais',lote:'pecas',avisos:'mais',aluguel:'alugueis',novo:'inicio',peca:'pecas',pform:'pecas',despesas:'mais',dform:'mais',clientes:'mais',cliente:'mais',ajuda:'mais',ajustes:'mais'})[c.n];
  NAV.querySelectorAll('button').forEach(b=>{const on=b.dataset.go===tab;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
  if(EST!=='pronto'&&c.n!=='setup'){V.innerHTML=EST==='sem'?`<div class="state"><h2>Sem internet</h2><p>Na primeira vez o app precisa de internet para baixar os dados. Conecte o celular e toque abaixo.</p><button class="btn gold" data-act="sincronizar">Tentar de novo</button></div>`:EST==='erro'?`<div class="state"><h2>O app perdeu o acesso aos dados</h2><p>A chave de acesso venceu ou foi trocada. Peça ao Brayan para conectar de novo.</p><button class="btn line" data-go="setup">Conectar</button></div>`:`<div class="state"><h2>Abrindo a loja…</h2><p>Só um instante.</p></div>`;return}
@@ -769,7 +792,7 @@ const ACT={
   const ok=await put('pecas',id,doc);p.saving=0;if(!ok){render(true);return}
   if(old&&old!==foto&&AS)AS.delete(old).catch(()=>{});if(D.preview)URL.revokeObjectURL(D.preview);
   const below=stack[stack.length-2];if(!p.edit&&below&&below.n==='novo'&&below.p.D){below.p.D.pecaId=id;below.p.D.valor=fmtN(doc.valor);below.p.c=''}
-  if(p.fila){const nx=faltando().find(z=>z.id!==id);if(nx){toast('Salva! Agora a '+nx.codigo);replaceTop('pform',{id:nx.id,fila:1})}else{toast('Pronto! Todas as peças completas.');back()}return}
+  if(p.fila){const nx=proxFaltando(id);if(nx){toast('Salva! Agora a '+nx.codigo);replaceTop('pform',{id:nx.id,fila:1})}else{toast('Pronto! Todas as peças completas.');back()}return}
   if(p.edit||(below&&below.n==='novo')){toast(p.edit?'Peça salva':'Peça cadastrada');back()}else{toast('Peça cadastrada');replaceTop('peca',{id})}},
  delPeca:async b=>{const x=peca(b.dataset.id);if(!x)return;const at=S.alugueis.filter(a=>a.pecaId===x.id&&(a.situacao==='Reservado'||a.situacao==='Retirado'));
   if(at.length){await ask({t:'Ainda não dá pra apagar',txt:`Essa peça tem ${at.length} aluguel(éis) em andamento. Finalize ou cancele antes.`,ok:'Entendi',no:''});return}
@@ -783,7 +806,8 @@ const ACT={
  saveCfg:async()=>{const p=P(),D=p.D;if(p.saving)return;if(D.whatsapp&&!telOk(D.whatsapp)){p.err='O WhatsApp precisa ter DDD. Ex.: (27) 99733-3789';render(true);return}p.saving=1;render(true);
   const ok=await put('config','loja',{nome:String(D.nome||'').trim()||'Estilosa',whatsapp:dig(D.whatsapp),pix:String(D.pix||'').trim(),atualizadoEm:agora()});p.saving=0;if(ok){toast('Dados salvos');back()}else render(true)},
  exportar:b=>exportar(b),
- completar:()=>{const x=faltando()[0];if(x)go('pform',{id:x.id,fila:1})},
+ completar:()=>{const x=proxFaltando();if(x)go('pform',{id:x.id,fila:1})},
+ verPresenca:()=>{const o=PRES.outros;if(!o.length)return;const sh=sheet(`<h3>Usando o app agora</h3>${o.map(x=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(x.quando))/60000));return`<p><b style="color:var(--ink)">${esc(x.nome)}</b> · ${esc(x.tela||'no app')} · ${m?'há '+m+' min':'agora'}</p>`}).join('')}<p>Para não mexerem na mesma peça, o Completar pula a que a outra pessoa está editando.</p><div class="shb"><button class="btn gold" data-r="1">Fechar</button></div>`);sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('[data-r]'))sh.remove()})},
  tiraLote:b=>{const p=P(),i=p.D.arqs.findIndex(a=>a.k===b.dataset.v);if(i>=0){const a=p.D.arqs[i];if(a.thumb)URL.revokeObjectURL(a.thumb);p.D.arqs.splice(i,1)}render(true)},
  salvaLote:async()=>{const p=P(),D=p.D;if(p.saving)return;p.err='';
   if(!D.arqs.length)return;if(!navigator.onLine){p.err='Precisa de internet para enviar as fotos.';render(true);scrollErr();return}
@@ -863,7 +887,7 @@ addEventListener('appinstalled',()=>{INSTALL=null;later()});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 {const q=new URLSearchParams(location.search),ab=q.get('abrir');if(ab){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}if(CFG&&EST==='pronto')setTimeout(()=>abrir(ab),50)}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.abrir)abrir(e.data.abrir)});
-setTimeout(checaVersao,2500);setInterval(()=>{if(document.visibilityState==='visible')checaVersao()},30*60000);
+setTimeout(checaVersao,2500);setTimeout(()=>presenca(true),3000);setInterval(()=>presenca(false),30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')presenca(true)});setInterval(()=>{if(document.visibilityState==='visible')checaVersao()},30*60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checaVersao()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
