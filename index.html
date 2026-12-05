@@ -125,6 +125,7 @@ input::placeholder,textarea::placeholder{color:#8a7f6d}
 .hint{color:var(--mut);font-size:15.5px;margin:2px 0 6px}
 .err,.warn{border-radius:12px;padding:12px 14px;font-weight:700;margin:14px 0}
 .err{background:var(--redbg);color:var(--red)}.warn{background:var(--ambbg);color:var(--amb)}.ok{background:var(--grnbg);color:var(--grn);border-radius:12px;padding:12px 14px;font-weight:800;margin:0 0 14px}
+.pill.tag{background:#2a2140;color:#d9c8ff}
 .ok svg,.warn svg{width:22px;height:22px;vertical-align:-5px;margin-right:4px;flex:none}
 .ck{display:flex;gap:12px;align-items:center;min-height:54px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0}
 .ck input{width:26px;height:26px;accent-color:var(--gold);flex:none}
@@ -247,7 +248,7 @@ down:'<path d="M12 3.5v12M7 11l5 5 5-5M4 20.5h16"/>',
 cam:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/>',
 chev:'<path d="m9 5 7 7-7 7"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>'};
-const VERSAO='2026-12-05.9';
+const VERSAO='2026-12-05.10';
 const VAPID='BFZD-zAJBNQwk7jPhzJTc2gL7AP4dZQNbgBPQKzE41xb6PwK48rJ2iW552ik3WcyPpdtsDkYCvbHXOFGuMYgQSs';
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Marrom','MM','#6b4226'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Damas','DM','linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)'],['15 anos','XV','linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1']];
@@ -294,6 +295,10 @@ let stack=[{n:'inicio',p:{}}];
 const cur=()=>stack[stack.length-1];
 const peca=id=>S.pecas.find(p=>p.id===id);
 const cat=n=>CATS.find(c=>c[0]===n)||['Sem cor','NOVA','#4a3f31'];
+const TAGS=['Plus Size','Damas','15 anos'],ehTag=n=>TAGS.includes(n),CORES=CATS.filter(c=>!ehTag(c[0]));
+const tagsP=x=>{const t=Array.isArray(x&&x.tags)?x.tags.filter(ehTag):[];if(x&&ehTag(x.categoria)&&!t.includes(x.categoria))t.push(x.categoria);return t};
+const naCat=(x,c)=>ehTag(c)?tagsP(x).includes(c):x.categoria===c;
+const buscaP=x=>norm([x.codigo,x.nome,x.tamanho,x.categoria,...tagsP(x)].join(' '));
 const fotoOk=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{10,100}$/.test(id);
 const GHM=()=>!!(CFG&&CFG.t==='gh');
 const FOTOS=new Map();
@@ -537,7 +542,7 @@ function scNovo(p){initNovo(p);const D=p.D,st=p.step,x=peca(D.pecaId);let b='';
   <label class="f"><span>Dia que a cliente vem buscar</span><input type="date" data-k="retirada" value="${val(D,'retirada')}"></label><p class="hint">${esc(cap(longo(D.retirada)))}${isD(D.retirada)&&D.retirada<hoje()&&!p.edit?' · essa data já passou (tudo bem se for um aluguel antigo)':''}</p>
   <label class="f"><span>Dia que ela devolve</span><input type="date" data-k="devolucao" value="${val(D,'devolucao')}" ${isD(D.retirada)?`min="${D.retirada}"`:''}></label><p class="hint">${esc(cap(longo(D.devolucao)))}${isD(D.retirada)&&isD(D.devolucao)&&D.devolucao>=D.retirada?` · ${nDias(D.retirada,D.devolucao)+1} dia(s) com a peça`:''}</p>`}
  else if(st===2){b=`<p class="hint">De <b>${esc(curto(D.retirada))}</b> a <b>${esc(curto(D.devolucao))}</b>. Peças ocupadas nessas datas aparecem apagadas.</p>
-  <div class="chips">${[['','Todas'],...CATS.filter(c=>S.pecas.some(z=>z.categoria===c[0]))].map(c=>`<button class="chip ${(p.c||'')===c[0]?'on':''}" data-act="wcat" data-v="${esc(c[0])}">${c[0]?`<i class="sw" style="--sw:${c[2]}"></i>`:''}${esc(c[1]&&c[0]?c[0]:'Todas')}</button>`).join('')}</div>
+  <div class="chips">${[['','Todas'],...CORES.filter(c=>S.pecas.some(z=>z.categoria===c[0])),...CATS.filter(c=>ehTag(c[0])&&S.pecas.some(z=>naCat(z,c[0])))].map(c=>`<button class="chip ${(p.c||'')===c[0]?'on':''}" data-act="wcat" data-v="${esc(c[0])}">${c[0]?`<i class="sw" style="--sw:${c[2]}"></i>`:''}${esc(c[1]&&c[0]?c[0]:'Todas')}</button>`).join('')}</div>
   <input class="search" type="search" placeholder="Buscar código ou nome" aria-label="Buscar peça" data-q value="${esc(p.q||'')}"><div id="lst"></div>`}
  else if(st===3){b=`<label class="f"><span>Nome da cliente</span><input data-k="cliente" value="${val(D,'cliente')}" autocomplete="off" autocapitalize="words" placeholder="Ex.: Maria Souza"></label><div id="sug">${sugHtml(D.cliente)}</div>
   <label class="f"><span>WhatsApp com DDD</span><input type="tel" inputmode="tel" data-k="telefone" value="${val(D,'telefone')}" placeholder="(27) 99999-9999"></label><p class="hint">Com o WhatsApp, o app escreve as mensagens de lembrete pra você.</p>`}
@@ -556,7 +561,7 @@ function scNovo(p){initNovo(p);const D=p.D,st=p.step,x=peca(D.pecaId);let b='';
  const dots=PASSOS.map((_,i)=>`<i class="${i<st?'on':''}"></i>`).join('');
  return`<div class="wz"><p class="stp">${p.edit?'Editando':'Passo '+st+' de 5'}</p><div class="dots">${dots}</div><h2>${PASSOS[st-1]}</h2>${b}${errBox(p)}</div>
  <div class="bar"><div>${st>1&&!p.edit&&!p.ret5?'<button class="btn line" data-act="wzb">Voltar</button>':''}<button class="btn gold" data-act="wzn" ${p.saving?'disabled':''}>${p.saving?'Salvando…':st===5?'Salvar aluguel':'Continuar'}</button></div></div>`}
-function lsNovo(p){if(p.step!==2)return'';const D=p.D,q=norm(p.q),c=p.c||'';let L=S.pecas.filter(x=>(!c||x.categoria===c)&&(!q||norm(x.codigo+' '+x.nome+' '+x.tamanho).includes(q)));
+function lsNovo(p){if(p.step!==2)return'';const D=p.D,q=norm(p.q),c=p.c||'';let L=S.pecas.filter(x=>(!c||naCat(x,c))&&(!q||buscaP(x).includes(q)));
  if(!S.pecas.length)return`<p class="empty">Nenhuma peça cadastrada ainda.</p>${RO?'':`<div class="acts"><button class="btn line" data-go="pform">${ic('cam')} Cadastrar peça agora</button></div>`}`;
  const ord={livre:0,atr:1,mesmo:2,ocup:3};const W=L.map(x=>({x,l:livre(x,D,p.id)})).sort((u,v)=>ord[u.l.k]-ord[v.l.k]||String(u.x.codigo).localeCompare(String(v.x.codigo)));
  const sel=peca(D.pecaId),sl=sel?livre(sel,D,p.id):null;
@@ -575,12 +580,12 @@ async function salvarA(p){const D=p.D;for(let s=1;s<=4;s++){const e=vNovo(s,p);i
  if(!ok){render(true);return}if(p.prova){const pv=S.provas.find(z=>z.id===p.prova);if(pv)await upd('provas',pv.id,{situacao:'Feita',aluguelId:id,atualizadoEm:agora()})}if(p.edit){toast('Alterações salvas');back()}else replaceTop('aluguel',{id,novo:1})}
 
 /* ---------- PEÇAS ---------- */
-function scPecas(p){const c=p.c||'',n=k=>S.pecas.filter(x=>x.categoria===k).length,fl=faltando().length,rc=CATS.some(z=>z[0]===c)?c:'';
+function scPecas(p){const c=p.c||'',n=k=>S.pecas.filter(x=>naCat(x,k)).length,fl=faltando().length,rc=CATS.some(z=>z[0]===c)?c:'';
  return`${RO?'':`<div class="two" style="margin-bottom:14px"><button class="btn line" data-go="pform" data-cat="${esc(rc)}">${ic('plus')} Uma peça</button><button class="btn line" data-go="lote" data-cat="${esc(rc)}">${ic('cam')} Várias fotos</button></div>`}
- ${fl&&!RO?`<div class="warn" style="display:flex;gap:12px;align-items:center;justify-content:space-between"><span>${fl} peça(s) para completar (cor, nome ou valor)</span><button class="btn gold" style="width:auto;min-height:46px;font-size:16px" data-act="completar">Completar</button></div>`:''}
- <div class="chips">${[...(fl?[['__falta','Falta completar',fl]]:[]),['','Todas',S.pecas.length],...CATS.map(z=>[z[0],z[0],n(z[0])])].map(([k,t,q])=>`<button class="chip ${c===k?'on':''}" data-act="pcat" data-v="${esc(k)}">${k?`<i class="sw" style="--sw:${cat(k)[2]}"></i>`:''}${esc(t)} <small>${q}</small></button>`).join('')}</div>
+ ${fl&&!RO?`<div class="warn" style="display:flex;gap:12px;align-items:center;justify-content:space-between"><span>${fl} peça(s) para completar (cor ou nome)</span><button class="btn gold" style="width:auto;min-height:46px;font-size:16px" data-act="completar">Completar</button></div>`:''}
+ <div class="chips">${[...(fl?[['__falta','Falta completar',fl]]:[]),['','Todas',S.pecas.length],...CORES.map(z=>[z[0],z[0],n(z[0])]),...TAGS.map(t=>[t,t,n(t)])].map(([k,t,q])=>`<button class="chip ${c===k?'on':''}" data-act="pcat" data-v="${esc(k)}">${k?`<i class="sw" style="--sw:${cat(k)[2]}"></i>`:''}${esc(t)} <small>${q}</small></button>`).join('')}</div>
  <input class="search" type="search" placeholder="Buscar código ou nome" aria-label="Buscar peça" data-q value="${esc(p.q||'')}"><div id="lst"></div>`}
-function lsPecas(p){const c=p.c||'',q=norm(p.q);const L=S.pecas.filter(x=>(!c||(c==='__falta'?incompleta(x):x.categoria===c))&&(!q||norm(x.codigo+' '+x.nome+' '+x.tamanho).includes(q))).sort((a,b)=>String(a.codigo).localeCompare(String(b.codigo),'pt',{numeric:true}));
+function lsPecas(p){const c=p.c||'',q=norm(p.q);const L=S.pecas.filter(x=>(!c||(c==='__falta'?incompleta(x):naCat(x,c)))&&(!q||buscaP(x).includes(q))).sort((a,b)=>String(a.codigo).localeCompare(String(b.codigo),'pt',{numeric:true}));
  if(!L.length)return`<p class="empty">${q?'Nenhuma peça com essa busca.':c==='__falta'?'Todas as peças estão completas.':c?'Nenhuma peça em '+esc(c)+' ainda.':'Nenhuma peça cadastrada ainda.'}</p>`;
  return`<div class="grid">${L.map(x=>{const s=incompleta(x)?{c:'a-amb',t:'Falta completar'}:stP(x);return`<button class="pc" ${incompleta(x)&&!RO?`data-go="pform" data-fila="1"`:'data-go="peca"'} data-id="${esc(x.id)}">${ph(x,'pf')}<span class="pcb"><b class="cod">${esc(x.codigo)}</b><span class="nm">${esc(x.nome||'')}</span><small>${esc([x.tamanho,precoP(x.valor)].filter(Boolean).join(' · '))}</small><span class="pill ${s.c}">${esc(s.t)}</span></span></button>`}).join('')}</div>`}
 function scPeca(p){const x=peca(p.id);if(!x)return gone('Essa peça não existe mais.');
@@ -588,7 +593,7 @@ function scPeca(p){const x=peca(p.id);if(!x)return gone('Essa peça não existe 
  const prox=as.filter(a=>a.situacao==='Reservado'||a.situacao==='Retirado').sort(byNext),hist=as.filter(a=>a.situacao==='Devolvido'||a.situacao==='Cancelado').sort((u,v)=>String(v.retirada).localeCompare(String(u.retirada)));
  const m=p.m||hoje().slice(0,7),mk={};for(const a of prox){if(!isD(a.retirada)||!isD(a.devolucao))continue;let d=a.retirada,i=0;while(d<=a.devolucao&&i<90){(mk[d]||(mk[d]={})).busy=1;d=addD(d,1);i++}}
  return`${ph(x,'hp')}${incompleta(x)&&!RO?`<p class="warn" style="margin-top:12px">Falta completar a cor ou o nome desta peça.</p><div class="acts"><button class="btn gold" data-go="pform" data-id="${esc(x.id)}" data-fila="1">Completar cadastro</button></div>`:''}<h2 class="pt"><span class="cod">${esc(x.codigo)}</span> ${esc(x.nome||'')}</h2>
- <p class="meta"><i class="sw" style="--sw:${cat(x.categoria)[2]}"></i>${esc(x.categoria||'')}${x.tamanho?` · ${x.categoria==='Bolsas'?'cor':'tamanho'} ${esc(x.tamanho)}`:''} <span class="pill ${st.c}">${esc(st.t)}</span></p>
+ <p class="meta"><i class="sw" style="--sw:${cat(x.categoria)[2]}"></i>${esc(x.categoria||'')}${x.tamanho?` · ${x.categoria==='Bolsas'?'cor':'tamanho'} ${esc(x.tamanho)}`:''} <span class="pill ${st.c}">${esc(st.t)}</span>${tagsP(x).filter(t=>t!==x.categoria).map(t=>` <span class="pill tag">${esc(t)}</span>`).join('')}</p>
  ${RO?'':`<div class="acts"><button class="btn gold big" data-go="novo" data-pid="${esc(x.id)}">${ic('plus')} Alugar esta peça</button></div>`}
  <div class="kv"><div><span>Valor do aluguel</span><b>${num(x.valor)>0?esc(brl(x.valor)):'Combina na hora'}</b></div><div><span>Vezes alugada</span><b>${vivos.length}</b></div><div><span>Total faturado</span><b>${esc(brl(fatu))}</b></div>${num(x.custo)?`<div><span>Quanto custou</span><b>${esc(brl(x.custo))}</b></div><div><span>${fatu>=num(x.custo)?'Já se pagou e lucrou':'Falta para se pagar'}</span><b>${esc(brl(Math.abs(fatu-num(x.custo))))}</b></div>`:''}</div>
  ${x.obs?`<p class="obs">${esc(x.obs)}</p>`:''}
@@ -596,12 +601,13 @@ function scPeca(p){const x=peca(p.id);if(!x)return gone('Essa peça não existe 
  <h3 class="sec">Próximas saídas</h3>${prox.length?`<div class="list">${prox.map(a=>rowA(a)).join('')}</div>`:'<p class="empty">Nenhuma reserva para essa peça.</p>'}
  ${hist.length?`<h3 class="sec">Histórico</h3><div class="list">${hist.slice(0,40).map(a=>rowA(a)).join('')}</div>`:''}
  ${RO?'':`<h3 class="sec">Mais opções</h3><div class="acts"><button class="btn line" data-go="pform" data-id="${esc(x.id)}">Editar peça ou trocar foto</button><button class="btn dline" data-act="delPeca" data-id="${esc(x.id)}">Apagar peça</button></div>`}`}
-function scPForm(p){if(!p.init){p.init=1;const x=p.id&&peca(p.id);if(x){p.edit=1;const nova=incompleta(x);p.semCor=nova;p.D={categoria:x.categoria||'',codigo:x.codigo||'',nome:x.nome||'',tamanho:x.tamanho||'',valor:fmtN(x.valor),custo:fmtN(x.custo),obs:x.obs||'',foto:x.foto||'',ct:nova?0:1}}
-  else{const c=p.cat&&CATS.some(z=>z[0]===p.cat)?p.cat:'';p.D={categoria:c,codigo:c?proxCod(c):'',nome:'',tamanho:'',valor:'',custo:'',obs:'',foto:''}}}
+function scPForm(p){if(!p.init){p.init=1;const x=p.id&&peca(p.id);if(x){p.edit=1;const nova=incompleta(x)||ehTag(x.categoria);p.semCor=nova;p.D={tags:tagsP(x),categoria:ehTag(x.categoria)?'':(x.categoria||''),codigo:x.codigo||'',nome:x.nome||'',tamanho:x.tamanho||'',valor:fmtN(x.valor),custo:fmtN(x.custo),obs:x.obs||'',foto:x.foto||'',ct:nova?0:1}}
+  else{const c=p.cat&&CORES.some(z=>z[0]===p.cat)?p.cat:'';p.D={tags:ehTag(p.cat)?[p.cat]:[],categoria:c,codigo:c?proxCod(c):'',nome:'',tamanho:'',valor:'',custo:'',obs:'',foto:''}}}
  const D=p.D,pv=D.preview||(fotoOk(D.foto)?'1':''),bo=D.categoria==='Bolsas';
  const foto=`<div class="phf${p.fila?' mini':''}">${pv?(D.preview?`<img src="${esc(D.preview)}" alt="Foto da peça">`:imgF(D.foto,'Foto da peça')):`<div class="phe">${ic('cam')}<span>Sem foto ainda</span></div>`}</div>`;
  const fbt=AS?`<label class="btn line filebtn">${ic('cam')} ${pv?'Trocar a foto':'Tirar ou escolher foto'}<input type="file" accept="image/*" data-photo aria-label="Foto da peça"></label>${pv?'<button class="txtbtn" data-act="rmFoto">Tirar a foto</button>':''}`:'';
- const cor=`<div class="f"><span>Cor ou tipo</span><div class="chips wrap">${CATS.map(c=>`<button class="chip ${D.categoria===c[0]?'on':''}" data-act="sk" data-k2="categoria" data-v="${esc(c[0])}"><i class="sw" style="--sw:${c[2]}"></i>${esc(c[0])}</button>`).join('')}</div></div>`;
+ const marc=bo||D.categoria==='Jóias'?'':`<div class="f"><span>Também é (opcional)</span><div class="chips wrap">${TAGS.map(t=>`<button class="chip ${D.tags.includes(t)?'on':''}" data-act="tagT" data-v="${esc(t)}" aria-pressed="${D.tags.includes(t)}"><i class="sw" style="--sw:${cat(t)[2]}"></i>${esc(t)}</button>`).join('')}</div><p class="hint">Pode marcar junto com a cor. Ex.: verde e plus size.</p></div>`;
+ const cor=`<div class="f"><span>Cor ou tipo</span><div class="chips wrap">${CORES.map(c=>`<button class="chip ${D.categoria===c[0]?'on':''}" data-act="sk" data-k2="categoria" data-v="${esc(c[0])}"><i class="sw" style="--sw:${c[2]}"></i>${esc(c[0])}</button>`).join('')}</div></div>`;
  const cod=`<label class="f"><span>Código</span><input data-k="codigo" value="${val(D,'codigo')}" autocapitalize="characters" autocomplete="off" placeholder="Ex.: VD01"></label><p class="hint">Muda sozinho quando você troca a cor. Pode trocar se quiser.</p>`;
  const nome=`<label class="f"><span>Nome ou descrição</span><input data-k="nome" value="${val(D,'nome')}" placeholder="Ex.: Longo verde com brilho" enterkeyhint="next"></label>
  <label class="f"><span>${bo?'Cor da bolsa':'Tamanho'}</span><input data-k="tamanho" value="${val(D,'tamanho')}" placeholder="${bo?'Ex.: Dourada':'Ex.: M ou 40-42'}" enterkeyhint="next"></label>
@@ -610,9 +616,9 @@ function scPForm(p){if(!p.init){p.init=1;const x=p.id&&peca(p.id);if(x){p.edit=1
  <label class="f"><span>Observações (opcional)</span><textarea data-k="obs" rows="3">${val(D,'obs')}</textarea></label>`;
  const outro=p.id&&editandoOutro(p.id),aviso=outro?`<p class="warn">${esc(outro.nome)} está editando esta peça agora. Se as duas salvarem, vale a última.</p>`:'';
  const bar=`${errBox(p)}<div class="bar"><div><button class="btn gold" data-act="savePeca" ${p.saving?'disabled':''}>${p.saving?'Salvando…':p.fila?'Salvar e ir para a próxima':'Salvar peça'}</button></div></div>`;
- if(p.fila)return`${aviso}<p class="hint">${p.semCor?`Confira a cor ou tipo: se trocar, o código muda sozinho (agora: <b>${esc(D.codigo)}</b>).`:`<b>${esc(D.codigo)}</b> · ${esc(D.categoria)}.`} Escreva o nome e, se quiser, o tamanho. Ao salvar, o app já abre a próxima.</p>${foto}${p.semCor?cor:''}${nome}
+ if(p.fila)return`${aviso}<p class="hint">${p.semCor?`Confira a cor ou tipo: se trocar, o código muda sozinho (agora: <b>${esc(D.codigo)}</b>).`:`<b>${esc(D.codigo)}</b> · ${esc(D.categoria)}.`} Escreva o nome e, se quiser, o tamanho. Ao salvar, o app já abre a próxima.</p>${foto}${p.semCor?cor:''}${nome}${marc}
  <details class="faq" style="margin-top:14px"><summary>Trocar foto${p.semCor?'':', cor'}, código e mais</summary><div>${fbt}${p.semCor?'':cor}${cod}${resto}</div></details>${bar}`;
- return`${aviso}${foto}${fbt}${cor}${cod}${nome}${resto}${bar}`}
+ return`${aviso}${foto}${fbt}${cor}${marc}${cod}${nome}${resto}${bar}`}
 async function compress(file,M=1400,q=.82){const u=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
  const k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k));
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw new Error('blob');return b}finally{URL.revokeObjectURL(u)}}
@@ -704,7 +710,7 @@ function scAvisos(p){const me=meuAp();if(!p.init){p.init=1;const t=Object.assign
  ${errBox(p)}<div class="bar"><div><button class="btn gold" data-act="${on?'salvaAvisos':'ativarAvisos'}" ${p.saving?'disabled':''}>${p.saving?'Ligando…':on?'Salvar escolhas':'Ligar avisos neste aparelho'}</button></div></div>`}
 const urlCat=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'catalogo/';
 function linkCat(D){const u=new URL(urlCat());if(D.cor)u.searchParams.set('cor',D.cor);if(isD(D.data))u.searchParams.set('data',D.data);return u.toString()}
-function scCatalogo(p){if(!p.init){p.init=1;p.D={cor:'',data:''}}const D=p.D,ok=S.pecas.filter(x=>!incompleta(x)&&fotoOk(x.foto)),cs=CATS.filter(c=>ok.some(x=>x.categoria===c[0])),lk=linkCat(D),precos=S.config.catalogoPrecos!==false;
+function scCatalogo(p){if(!p.init){p.init=1;p.D={cor:'',data:''}}const D=p.D,ok=S.pecas.filter(x=>!incompleta(x)&&fotoOk(x.foto)),cs=CATS.filter(c=>ok.some(x=>naCat(x,c[0]))),lk=linkCat(D),precos=S.config.catalogoPrecos!==false;
  const msg=`Olá! Este é o catálogo da ${loja()}${D.data?` com os vestidos livres para o dia ${dm(D.data)}`:''}: ${lk}`;
  return`<p class="hint">Uma página com as fotos das peças para mandar às clientes. <b>Não aparece nenhum dado de cliente</b>, só as peças e se estão livres na data da festa.</p>
  <div class="kv"><div><span>Peças no catálogo</span><b>${ok.length}</b></div><div><span>Fora do catálogo (falta completar ou foto)</span><b>${S.pecas.length-ok.length}</b></div></div>
@@ -777,9 +783,10 @@ function pecasSheet(p){const o=sheet(`<h3>Vestidos para provar</h3><input class=
  o.addEventListener('change',e=>{const c=e.target.closest('[data-pid]');if(!c)return;const id=c.dataset.pid;p.D.pecas=c.checked?[...new Set([...p.D.pecas,id])]:p.D.pecas.filter(z=>z!==id);p.dirty=1});
  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-r]')){o.remove();render(true)}})}
 function codsLote(c,n){const pre=cat(c)[1];let mx=0;for(const x of S.pecas){const m=String(x.codigo||'').trim().toUpperCase().match(new RegExp('^'+pre+'(\\d+)$'));if(m)mx=Math.max(mx,+m[1])}return Array.from({length:n},(_,i)=>pre+pad(mx+1+i))}
-function scLote(p){if(!p.init){p.init=1;p.D={categoria:CATS.some(z=>z[0]===p.cat)?p.cat:'',valor:'',arqs:[]}}const D=p.D,n=D.arqs.length,cods=codsLote(D.categoria,n);
+function scLote(p){if(!p.init){p.init=1;p.D={categoria:CORES.some(z=>z[0]===p.cat)?p.cat:'',tags:ehTag(p.cat)?[p.cat]:[],valor:'',arqs:[]}}const D=p.D,n=D.arqs.length,cods=codsLote(D.categoria,n);
  return`<p class="hint">Cada foto vira uma peça, com o código criado sozinho. Depois é só tocar em <b>Completar</b> e conferir a cor e o nome de cada uma.</p>
- <div class="f"><span>1. Cor ou tipo destas peças</span><p class="hint" style="margin:0">Se as fotos forem de cores misturadas, deixe em <b>Separar depois</b>.</p><div class="chips wrap"><button class="chip ${!D.categoria?'on':''}" data-act="sk" data-k2="categoria" data-v="" ${p.saving?'disabled':''}>Separar depois</button>${CATS.map(c=>`<button class="chip ${D.categoria===c[0]?'on':''}" data-act="sk" data-k2="categoria" data-v="${esc(c[0])}" ${p.saving?'disabled':''}><i class="sw" style="--sw:${c[2]}"></i>${esc(c[0])}</button>`).join('')}</div></div>
+ <div class="f"><span>1. Cor ou tipo destas peças</span><p class="hint" style="margin:0">Se as fotos forem de cores misturadas, deixe em <b>Separar depois</b>.</p><div class="chips wrap"><button class="chip ${!D.categoria?'on':''}" data-act="sk" data-k2="categoria" data-v="" ${p.saving?'disabled':''}>Separar depois</button>${CORES.map(c=>`<button class="chip ${D.categoria===c[0]?'on':''}" data-act="sk" data-k2="categoria" data-v="${esc(c[0])}" ${p.saving?'disabled':''}><i class="sw" style="--sw:${c[2]}"></i>${esc(c[0])}</button>`).join('')}</div></div>
+ <div class="f"><span>Também são (opcional)</span><div class="chips wrap">${TAGS.map(t=>`<button class="chip ${D.tags.includes(t)?'on':''}" data-act="tagT" data-v="${esc(t)}" ${p.saving?'disabled':''}><i class="sw" style="--sw:${cat(t)[2]}"></i>${esc(t)}</button>`).join('')}</div></div>
  <label class="f"><span>2. Valor do aluguel (opcional, se for igual para todas)</span><input inputmode="decimal" data-k="valor" value="${val(D,'valor')}" placeholder="Ex.: 250"></label>
  <div class="f"><span>3. Fotos</span></div>${p.saving?'':`<label class="btn line filebtn">${ic('cam')} ${n?'Escolher mais fotos':'Escolher as fotos'}<input type="file" accept="image/*" multiple data-lote aria-label="Fotos das peças"></label>`}
  ${n?`<p class="hint">${n} foto(s)${cods.length?': '+esc(cods[0])+(n>1?' até '+esc(cods[n-1]):''):''}</p><div class="grid">${D.arqs.map((a,i)=>`<div class="pc"><span class="ph pf" style="--sw:${cat(D.categoria)[2]}"><span class="hg">${ic('hanger')}</span><img data-ti="${a.k}" ${a.thumb?`src="${a.thumb}"`:''} alt=""></span><span class="pcb"><b class="cod">${esc(cods[i]||'—')}</b>${p.saving?'':`<button class="txtbtn" data-act="tiraLote" data-v="${a.k}">Tirar</button>`}</span></div>`).join('')}</div>`:''}
@@ -877,7 +884,7 @@ const ACT={
   if(D.file){try{if(!AS)throw 0;const blob=await compress(D.file);let r;try{r=await AS.upload(blob,{type:'image/jpeg'})}catch(er){if(er&&er.code==='store_unavailable'){await new Promise(z=>setTimeout(z,1200));r=await AS.upload(blob,{type:'image/jpeg'})}else throw er}foto=r.id}
    catch(er){p.saving=0;p.err=er&&er.code==='offline'?'Sem internet agora. A foto só sobe com internet.':er&&er.code==='senha'?'O app perdeu o acesso aos dados. Fale com o Brayan.':'A foto não subiu. Confira a internet e tente de novo.';render(true);scrollErr();return}}
   const id=p.edit?p.id:newId('pecas'),now=agora(),o=p.edit?peca(p.id):null;
-  const doc={codigo:cod,categoria:D.categoria,nome:String(D.nome).trim(),tamanho:String(D.tamanho||'').trim(),valor:r2(num(D.valor)),custo:r2(num(D.custo)),obs:String(D.obs||'').trim(),foto,criadoEm:(o&&o.criadoEm)||now,atualizadoEm:now};
+  const doc={codigo:cod,categoria:D.categoria,tags:(D.tags||[]).filter(ehTag),nome:String(D.nome).trim(),tamanho:String(D.tamanho||'').trim(),valor:r2(num(D.valor)),custo:r2(num(D.custo)),obs:String(D.obs||'').trim(),foto,criadoEm:(o&&o.criadoEm)||now,atualizadoEm:now};
   const ok=await put('pecas',id,doc);p.saving=0;if(!ok){render(true);return}
   if(old&&old!==foto&&AS)AS.delete(old).catch(()=>{});if(D.preview)URL.revokeObjectURL(D.preview);
   const below=stack[stack.length-2];if(!p.edit&&below&&below.n==='novo'&&below.p.D){below.p.D.pecaId=id;below.p.D.valor=fmtN(doc.valor);below.p.c=''}
@@ -906,11 +913,12 @@ const ACT={
   try{while(D.arqs.length){const a=D.arqs[0],t0=Date.now();p.prog=`Enviando ${ok+ruins+1} de ${total}… deixe o app aberto e a tela ligada.`;render(true);
     let blob=null;try{blob=await compress(a.file)}catch(e){ruins++;D.arqs.shift();continue}
     let r;try{r=await AS.upload(blob)}catch(e){if(e&&e.code==='rede'){p.prog='A internet ou o GitHub pediu uma pausa. Tentando de novo…';render(true);await espera(Math.min(60,e.espera||15)*1000);r=await AS.upload(blob)}else throw e}
-    const now=agora();await put('pecas',newId(),{codigo:proxCod(D.categoria),categoria:D.categoria,nome:'',tamanho:'',valor:v,custo:0,obs:'',foto:r.id,criadoEm:now,atualizadoEm:now});
+    const now=agora();await put('pecas',newId(),{codigo:proxCod(D.categoria),categoria:D.categoria,tags:(D.tags||[]).slice(),nome:'',tamanho:'',valor:v,custo:0,obs:'',foto:r.id,criadoEm:now,atualizadoEm:now});
     if(a.thumb)URL.revokeObjectURL(a.thumb);D.arqs.shift();ok++;const dt=Date.now()-t0;if(dt<1300)await espera(1300-dt)}}
   catch(e){p.err=`Parou na foto ${ok+ruins+1} (${e&&e.code==='offline'?'sem internet':e&&e.code==='senha'?'sem acesso aos dados':'falha no envio'}). ${ok} peça(s) já foram cadastradas. Toque em Cadastrar para continuar as que faltam.`}
   finally{LOTE=false;p.saving=0;p.prog='';try{wl&&wl.release()}catch(e){}flush()}
   if(!D.arqs.length){p.dirty=0;toast(`${ok} peça(s) cadastrada(s)!`+(ruins?` ${ruins} foto(s) não abriram.`:''));stack.pop();go('pecas',{c:'__falta'})}else{render(true);scrollErr()}},
+ tagT:b=>{const p=P(),t=b.dataset.v;if(!ehTag(t))return;p.D.tags=p.D.tags||[];p.D.tags=p.D.tags.includes(t)?p.D.tags.filter(z=>z!==t):[...p.D.tags,t];p.dirty=1;render(true)},
  agDia:b=>{const p=P(),n=+b.dataset.v;p.D.dias=p.D.dias.includes(n)?p.D.dias.filter(x=>x!==n):[...p.D.dias,n];p.dirty=1;render(true)},
  provaDia:b=>{P().pd=b.dataset.v;render(true)},
  provaPecas:()=>pecasSheet(P()),
@@ -957,7 +965,7 @@ async function exportar(b){if(!DL){toast('Baixar não funciona aqui. Abra pelo n
  try{const X=await loadX(),wb=X.utils.book_new(),ser=s=>isD(s)?(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))-Date.UTC(1899,11,30))/864e5:'';
   const add=(rows,name,w,dc,mc)=>{const ws=X.utils.aoa_to_sheet(rows);ws['!cols']=w.map(x=>({wch:x}));for(let r=1;r<rows.length;r++){for(const c of dc){const ad=X.utils.encode_cell({r,c});if(ws[ad]&&ws[ad].t==='n')ws[ad].z='dd/mm/yyyy'}for(const c of mc){const ad=X.utils.encode_cell({r,c});if(ws[ad]&&ws[ad].t==='n')ws[ad].z='"R$" #,##0.00'}}X.utils.book_append_sheet(wb,ws,name)};
   add([['Cliente','WhatsApp','Código','Peça','Retirada','Devolução','Situação','Valor (R$)','Pago (R$)','Falta pagar','Pagamento','Observações']].concat(S.alugueis.slice().sort((u,v)=>String(u.retirada).localeCompare(String(v.retirada))).map(a=>[a.cliente||'',telFmt(a.telefone),codA(a),nomeP(a),ser(a.retirada),ser(a.devolucao),a.situacao||'',num(a.valor),num(a.pago),falta(a),a.pagamento||'',a.obs||''])),'Aluguéis',[22,16,9,28,12,12,12,12,12,12,16,30],[4,5],[7,8,9]);
-  add([['Código','Cor / tipo','Nome','Tamanho / cor','Valor do aluguel','Quanto custou','Situação agora','Nº de aluguéis','Total faturado','Observações']].concat(S.pecas.slice().sort((u,v)=>String(u.codigo).localeCompare(String(v.codigo),'pt',{numeric:true})).map(x=>{const as=S.alugueis.filter(a=>a.pecaId===x.id);return[x.codigo||'',x.categoria||'',x.nome||'',x.tamanho||'',num(x.valor),num(x.custo),stP(x).t,as.filter(a=>a.situacao!=='Cancelado').length,r2(as.reduce((s,a)=>s+(a.situacao==='Cancelado'?num(a.pago):num(a.valor)),0)),x.obs||'']})),'Peças',[9,18,30,14,14,14,24,12,14,30],[],[4,5,8]);
+  add([['Código','Cor / tipo','Também é','Nome','Tamanho / cor','Valor do aluguel','Quanto custou','Situação agora','Nº de aluguéis','Total faturado','Observações']].concat(S.pecas.slice().sort((u,v)=>String(u.codigo).localeCompare(String(v.codigo),'pt',{numeric:true})).map(x=>{const as=S.alugueis.filter(a=>a.pecaId===x.id);return[x.codigo||'',x.categoria||'',tagsP(x).filter(t=>t!==x.categoria).join(', '),x.nome||'',x.tamanho||'',num(x.valor),num(x.custo),stP(x).t,as.filter(a=>a.situacao!=='Cancelado').length,r2(as.reduce((s,a)=>s+(a.situacao==='Cancelado'?num(a.pago):num(a.valor)),0)),x.obs||'']})),'Peças',[9,18,18,30,14,14,14,24,12,14,30],[],[5,6,9]);
   add([['Data','Descrição','Categoria','Valor (R$)','Observações']].concat(S.despesas.slice().sort((u,v)=>String(u.data).localeCompare(String(v.data))).map(x=>[ser(x.data),x.descricao||'',x.categoria||'',num(x.valor),x.obs||''])),'Despesas',[12,34,24,12,30],[0],[3]);
   const out=X.write(wb,{bookType:'xlsx',type:'array'});await DL.save({filename:`Estilosa_copia_${hoje()}.xlsx`,data:out});toast('Cópia salva')}
  catch(e){const c=e&&e.code;toast(c==='declined'?'Download cancelado':c==='host_unavailable'?'Esse aparelho não deixa baixar. Abra pelo navegador ou computador.':c==='rate_limited'?'Espere um pouco e tente de novo.':'Não consegui gerar a cópia agora.')}

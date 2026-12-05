@@ -99,7 +99,9 @@ main{padding-bottom:110px}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CORES={'Preto':'#151515','Branco':'#f4f1ea','Nude':'#d9b99b','Rosa':'#f2a7bb','Vermelho-Marsalla':'#8e1f30','Fúcsia':'#d4237a','Terracota':'#c0643c','Marrom':'#6b4226','Amarelo':'#efc443','Verde':'#2e8b57','Azul':'#2f5fb3','Lilás':'#b39ddb','Dourado e Prata':'linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)','Estampado':'repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)','Plus Size':'#6b4e9b','Damas':'linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)','15 anos':'linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)','Bolsas':'#7a5a3a','Jóias':'#c9ccd1'};
-const ORDEM=Object.keys(CORES);
+const TAGS=['Plus Size','Damas','15 anos'];
+const ORDEM=[...Object.keys(CORES).filter(k=>!TAGS.includes(k)),...TAGS];
+const naCor=(i,c)=>i.cat===c||(Array.isArray(i.tg)&&i.tg.includes(c));
 const pad=n=>String(n).padStart(2,'0');
 const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const isD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
@@ -113,16 +115,16 @@ const salvaSac=()=>{try{sessionStorage.setItem('estilosa.sacola',JSON.stringify(
 const livre=(it,d)=>{if(!d)return true;const a=addD(d,-1),b=addD(d,1);return!(it.o||[]).some(([r,f])=>r<=b&&f>=a)};
 const tel=()=>{const w=(DADOS&&DADOS.whatsapp)||'';return w?(w.startsWith('55')?w:'55'+w):''};
 const wa=m=>tel()?'https://wa.me/'+tel()+'?text='+encodeURIComponent(m):'#';
-function filtros(){const presentes=ORDEM.filter(c=>DADOS.itens.some(i=>i.cat===c));
+function filtros(){const presentes=ORDEM.filter(c=>DADOS.itens.some(i=>naCor(i,c)));
  $('#cores').innerHTML=[['','Todas'],...presentes.map(c=>[c,c])].map(([k,t])=>`<button class="chip ${cor===k?'on':''}" data-cor="${esc(k)}">${k?`<i class="sw" style="--sw:${CORES[k]}"></i>`:''}${esc(t)}</button>`).join('');
  $('#data').value=data;$('#data').min=hojeISO()}
-function lista(){const L=DADOS.itens.filter(i=>(!cor||i.cat===cor)&&livre(i,data));
+function lista(){const L=DADOS.itens.filter(i=>(!cor||naCor(i,cor))&&livre(i,data));
  $('#info').textContent=(data?`${L.length} peça(s) livre(s) para festa em ${dm(data)}`:`${L.length} peça(s)`)+(cor?` · ${cor}`:'')+'. Toque na foto para ver melhor.';
  $('#lista').innerHTML=L.length?`<div class="grid">${L.map(i=>`<button class="pc" data-c="${esc(i.c)}">${SAC.includes(i.c)?'<span class="na">Na prova</span>':''}<span class="ft"><img src="${esc(i.f)}" alt="${esc(i.nome)}" loading="lazy"></span><span class="pcb"><span class="cod">${esc(i.c)}</span><span class="nm">${esc(i.nome)}</span><span class="pr">${esc([i.tam,i.v!=null?brl(i.v):''].filter(Boolean).join(' · '))}</span></span></button>`).join('')}</div>`
  :`<p class="vazio">${data?'Nenhuma peça livre com esse filtro nessa data. Tente outra cor ou chame no WhatsApp.':'Nenhuma peça nesse filtro.'}</p>`;
  const u=new URL(location.href);data?u.searchParams.set('data',data):u.searchParams.delete('data');cor?u.searchParams.set('cor',cor):u.searchParams.delete('cor');try{history.replaceState(null,'',u)}catch(e){}}
 function ficha(c){const i=DADOS.itens.find(x=>x.c===c);if(!i)return;const msg=`Oi! Vi no catálogo o ${i.nome} (${i.c})${data?' para uma festa no dia '+dm(data):''}. Está disponível?`;
- const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="sh" role="dialog" aria-modal="true" aria-label="${esc(i.nome)}"><span class="ft"><img src="${esc(i.f)}" alt="${esc(i.nome)}"></span><div class="tx"><span class="cod">${esc(i.c)} · ${esc(i.cat)}</span><h2>${esc(i.nome)}</h2><p style="margin:0;color:var(--mut)">${esc([i.tam?'Tamanho '+i.tam:'',i.v!=null?'Aluguel '+brl(i.v):''].filter(Boolean).join(' · '))}</p></div><div class="acts"><button class="btn gd" data-sac="${esc(i.c)}">${SAC.includes(i.c)?'Tirar da prova':'Quero provar esse'}</button>${tel()?`<a class="btn wa" href="${esc(wa(msg))}" target="_blank" rel="noopener">Tirar dúvida no WhatsApp</a>`:''}<button class="btn ln" data-fechar>Ver outras peças</button></div></div>`;
+ const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="sh" role="dialog" aria-modal="true" aria-label="${esc(i.nome)}"><span class="ft"><img src="${esc(i.f)}" alt="${esc(i.nome)}"></span><div class="tx"><span class="cod">${esc([i.c,i.cat,...(i.tg||[]).filter(t=>t!==i.cat)].join(' · '))}</span><h2>${esc(i.nome)}</h2><p style="margin:0;color:var(--mut)">${esc([i.tam?'Tamanho '+i.tam:'',i.v!=null?'Aluguel '+brl(i.v):''].filter(Boolean).join(' · '))}</p></div><div class="acts"><button class="btn gd" data-sac="${esc(i.c)}">${SAC.includes(i.c)?'Tirar da prova':'Quero provar esse'}</button>${tel()?`<a class="btn wa" href="${esc(wa(msg))}" target="_blank" rel="noopener">Tirar dúvida no WhatsApp</a>`:''}<button class="btn ln" data-fechar>Ver outras peças</button></div></div>`;
  document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-fechar]'))o.remove()});o.querySelector('[data-fechar]').focus()}
 const AGP={dias:[1,2,3,4,5,6],ini:'08:00',fim:'20:00',dur:30,pausaIni:'',pausaFim:''};
 const hm=s=>{const m=String(s||'').match(/^(\d{1,2}):(\d{2})$/);return m?(+m[1])*60+(+m[2]):NaN},mh=n=>pad(Math.floor(n/60))+':'+pad(n%60);
