@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0c09">
+<title>Estilosa · Catálogo de vestidos</title>
+<meta name="description" content="Aluguel de vestidos de festa. Veja as peças disponíveis para a data da sua festa.">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vitrine da boutique: elegante, convidativa, poucas palavras
+   IDEA: a arara de vestidos vista pela porta da loja, com etiquetas douradas
+   PICTURE: a grade de fotos das peças é a própria vitrine
+   COLOUR and TYPE: preto e dourado da marca nos dois temas; Playfair Display nos títulos, Mulish no texto
+   LAYOUT: cabeçalho com a marca, filtros de data e cor, grade de fotos, ficha da peça por cima */
+:root{color-scheme:dark;--bg:#0e0c09;--card:#1c1813;--card2:#26201a;--line:#3d3327;--gold:#d6b25e;--gold2:#f2d993;--ink:#f8f1e4;--mut:#c2b6a1;--wa:#1c9c52}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Mulish,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;margin:0;line-height:1.1;text-wrap:balance}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.cab{background:radial-gradient(120% 160% at 100% 0%,#433215 0%,#15110c 62%);border-bottom:1px solid #4d3e22;padding:calc(22px + env(safe-area-inset-top,0px)) 18px 22px}
+.cab>div{max-width:1000px;margin:0 auto}
+.cab h1{color:var(--gold);font-size:clamp(38px,9vw,56px)}
+.cab p{margin:6px 0 0;color:var(--mut);font-weight:700}
+.cab .lk{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:14px;border:1.5px solid transparent;font-weight:800;text-decoration:none;font-size:16px}
+.btn svg{width:20px;height:20px}
+.wa{background:var(--wa);color:#fff}.ln{border-color:var(--gold);color:var(--gold2);background:transparent}
+</style>
+<header class="cab"><div>
+<h1 id="loja">Estilosa</h1>
+<p>Aluguel de vestidos de festa · somente com hora marcada</p>
+<div class="lk"><a class="btn wa" id="waTopo" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.7a8.6 8.6 0 0 1-12.7 7.5L3.4 20.6l1.4-4.3a8.6 8.6 0 1 1 15.7-4.6z"/></svg>Marcar horário</a><a class="btn ln" href="https://www.instagram.com/estilosa.ela/" target="_blank" rel="noopener">@estilosa.ela</a></div>
+</div></header>
+<style>
+main{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
+.fil{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+@media(min-width:700px){.fil{grid-template-columns:240px minmax(0,1fr)}}
+.fil label{display:grid;gap:6px;font-weight:800}
+.fil input{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:#16130e;padding:10px 12px;font-size:17px;color-scheme:dark;width:100%}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card2);font-weight:700;font-size:15.5px}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#1b1307}
+.sw{width:15px;height:15px;border-radius:50%;background:var(--sw);box-shadow:0 0 0 1.5px rgba(255,255,255,.3)}
+.info{color:var(--mut);margin:16px 2px 12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pc{display:flex;flex-direction:column;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0;overflow:hidden}
+.pc:hover{border-color:var(--gold)}
+.ft{position:relative;aspect-ratio:3/4;background:#0b0907}
+.ft img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pcb{display:grid;gap:2px;padding:10px 10px 12px}
+.cod{color:var(--gold2);font-weight:800;font-size:14px}
+.nm{font-weight:700;line-height:1.25}
+.pr{color:var(--mut);font-size:15px}
+.vazio{color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.ov{align-items:center}}
+.sh{width:100%;max-width:560px;max-height:94vh;overflow:auto;background:var(--card2);border:1px solid var(--line);border-radius:22px 22px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.sh{border-radius:22px}}
+.sh .ft{aspect-ratio:auto;height:min(62vh,640px)}.sh .ft img{object-fit:contain}
+.sh .tx{padding:16px 18px 0}
+.sh h2{font-size:27px;margin:4px 0}
+.sh .acts{display:grid;gap:10px;padding:16px 18px 0}
+.sh .acts .btn{min-height:54px;font-size:17px}
+.rod{color:var(--mut);font-size:14px;text-align:center;margin-top:30px}
+</style>
+<main>
+<section class="fil" aria-label="Filtros">
+<label>Data da sua festa<input type="date" id="data"></label>
+<div><div style="font-weight:800;margin-bottom:6px">Cor ou tipo</div><div class="chips" id="cores"></div></div>
+</section>
+<p class="info" id="info">Carregando o catálogo…</p>
+<div id="lista"></div>
+<p class="rod" id="rod"></p>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CORES={'Preto':'#151515','Branco':'#f4f1ea','Nude':'#d9b99b','Rosa':'#f2a7bb','Vermelho-Marsalla':'#8e1f30','Fúcsia':'#d4237a','Terracota':'#c0643c','Marrom':'#6b4226','Amarelo':'#efc443','Verde':'#2e8b57','Azul':'#2f5fb3','Lilás':'#b39ddb','Dourado e Prata':'linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)','Estampado':'repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)','Plus Size':'#6b4e9b','Damas':'linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)','15 anos':'linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)','Bolsas':'#7a5a3a','Jóias':'#c9ccd1'};
+const ORDEM=Object.keys(CORES);
+const pad=n=>String(n).padStart(2,'0');
+const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const isD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
+const addD=(s,n)=>{const[y,m,d]=s.split('-').map(Number);const x=new Date(y,m-1,d+n);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};
+const dm=s=>s.slice(8,10)+'/'+s.slice(5,7);
+const brl=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}).replace(/ /g,' ');
+const q=new URLSearchParams(location.search);
+let DADOS=null,cor=q.get('cor')||'',data=isD(q.get('data'))?q.get('data'):'';
+const livre=(it,d)=>{if(!d)return true;const a=addD(d,-1),b=addD(d,1);return!(it.o||[]).some(([r,f])=>r<=b&&f>=a)};
+const tel=()=>{const w=(DADOS&&DADOS.whatsapp)||'';return w?(w.startsWith('55')?w:'55'+w):''};
+const wa=m=>tel()?'https://wa.me/'+tel()+'?text='+encodeURIComponent(m):'#';
+function filtros(){const presentes=ORDEM.filter(c=>DADOS.itens.some(i=>i.cat===c));
+ $('#cores').innerHTML=[['','Todas'],...presentes.map(c=>[c,c])].map(([k,t])=>`<button class="chip ${cor===k?'on':''}" data-cor="${esc(k)}">${k?`<i class="sw" style="--sw:${CORES[k]}"></i>`:''}${esc(t)}</button>`).join('');
+ $('#data').value=data;$('#data').min=hojeISO()}
+function lista(){const L=DADOS.itens.filter(i=>(!cor||i.cat===cor)&&livre(i,data));
+ $('#info').textContent=(data?`${L.length} peça(s) livre(s) para festa em ${dm(data)}`:`${L.length} peça(s)`)+(cor?` · ${cor}`:'')+'. Toque na foto para ver melhor.';
+ $('#lista').innerHTML=L.length?`<div class="grid">${L.map(i=>`<button class="pc" data-c="${esc(i.c)}"><span class="ft"><img src="${esc(i.f)}" alt="${esc(i.nome)}" loading="lazy"></span><span class="pcb"><span class="cod">${esc(i.c)}</span><span class="nm">${esc(i.nome)}</span><span class="pr">${esc([i.tam,i.v!=null?brl(i.v):''].filter(Boolean).join(' · '))}</span></span></button>`).join('')}</div>`
+ :`<p class="vazio">${data?'Nenhuma peça livre com esse filtro nessa data. Tente outra cor ou chame no WhatsApp.':'Nenhuma peça nesse filtro.'}</p>`;
+ const u=new URL(location.href);data?u.searchParams.set('data',data):u.searchParams.delete('data');cor?u.searchParams.set('cor',cor):u.searchParams.delete('cor');try{history.replaceState(null,'',u)}catch(e){}}
+function ficha(c){const i=DADOS.itens.find(x=>x.c===c);if(!i)return;const msg=`Oi! Vi no catálogo o ${i.nome} (${i.c})${data?' para uma festa no dia '+dm(data):''}. Está disponível?`;
+ const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="sh" role="dialog" aria-modal="true" aria-label="${esc(i.nome)}"><span class="ft"><img src="${esc(i.f)}" alt="${esc(i.nome)}"></span><div class="tx"><span class="cod">${esc(i.c)} · ${esc(i.cat)}</span><h2>${esc(i.nome)}</h2><p style="margin:0;color:var(--mut)">${esc([i.tam?'Tamanho '+i.tam:'',i.v!=null?'Aluguel '+brl(i.v):''].filter(Boolean).join(' · '))}</p></div><div class="acts">${tel()?`<a class="btn wa" href="${esc(wa(msg))}" target="_blank" rel="noopener">Quero esse! Chamar no WhatsApp</a>`:''}<button class="btn ln" data-fechar>Ver outras peças</button></div></div>`;
+ document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-fechar]'))o.remove()});o.querySelector('[data-fechar]').focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cor]');if(b){cor=b.dataset.cor;filtros();lista();return}const p=e.target.closest('.pc[data-c]');if(p)ficha(p.dataset.c)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=$('.ov');if(o)o.remove()}});
+$('#data').addEventListener('change',e=>{data=isD(e.target.value)?e.target.value:'';lista()});
+fetch('dados.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{DADOS=d;DADOS.itens=Array.isArray(d.itens)?d.itens:[];
+ if(d.loja)$('#loja').textContent=d.loja;document.title=(d.loja||'Estilosa')+' · Catálogo de vestidos';$('#waTopo').href=wa('Oi! Vi o catálogo e queria marcar um horário.');if(!tel())$('#waTopo').remove();
+ if(!DADOS.itens.length){$('#info').textContent='O catálogo está sendo preparado. Chame no WhatsApp para ver as peças.';return}
+ filtros();lista();if(d.atualizado)$('#rod').textContent='Atualizado em '+new Date(d.atualizado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})})
+ .catch(()=>{$('#info').textContent='O catálogo está sendo preparado. Chame no WhatsApp para ver as peças.';$('#waTopo').href='https://wa.me/5527997333789'});
+}
+</script>
+</body>
+</html>
