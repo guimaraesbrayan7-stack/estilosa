@@ -199,6 +199,7 @@ input::placeholder,textarea::placeholder{color:#8a7f6d}
 .mr-row .chv{margin-left:auto;width:20px;height:20px;color:var(--mut)}
 .av{width:50px;height:50px;border-radius:50%;background:#2f2612;color:var(--gold2);display:grid;place-items:center;font:700 21px "Playfair Display",serif}
 .ar.cl{grid-template-columns:50px minmax(0,1fr)}
+.phf.mini{max-height:34vh}
 .phf{position:relative;width:100%;aspect-ratio:4/5;max-height:52vh;border-radius:18px;overflow:hidden;background:var(--card);border:1.5px dashed var(--line);margin-bottom:10px}
 .phf img{width:100%;height:100%;object-fit:contain;background:#0b0907}
 .phe{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:var(--mut);font-weight:700}
@@ -242,10 +243,10 @@ down:'<path d="M12 3.5v12M7 11l5 5 5-5M4 20.5h16"/>',
 cam:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/>',
 chev:'<path d="m9 5 7 7-7 7"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>'};
-const VERSAO='2026-12-04.4';
+const VERSAO='2026-12-05.2';
 const VAPID='BFZD-zAJBNQwk7jPhzJTc2gL7AP4dZQNbgBPQKzE41xb6PwK48rJ2iW552ik3WcyPpdtsDkYCvbHXOFGuMYgQSs';
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
-const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1']];
+const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Marrom','MR','#6b4226'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Damas','DM','linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)'],['15 anos','XV','linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1']];
 const PAGS=['Pix','Dinheiro','Cartão de débito','Cartão de crédito'];
 const DCATS=['Lavanderia','Costureira / ajustes','Compra de vestidos','Aluguel do ponto','Contas (luz, água, internet)','Anúncios / Instagram','Embalagens / cabides','Outros'];
 const SITS=['Reservado','Retirado','Devolvido','Cancelado'];
@@ -310,6 +311,8 @@ function alertas(a){const t=hoje(),o=[];if(a.situacao==='Cancelado')return o;
 const serio=a=>alertas(a).some(x=>x.c!=='info');
 const nextD=a=>a.situacao==='Retirado'?a.devolucao:a.retirada;
 const byNext=(x,y)=>String(nextD(x)||'').localeCompare(String(nextD(y)||''));
+const incompleta=p=>!String(p.nome||'').trim()||!(num(p.valor)>0);
+const faltando=()=>S.pecas.filter(incompleta).sort((a,b)=>String(a.codigo).localeCompare(String(b.codigo),'pt',{numeric:true}));
 function stP(p){const as=S.alugueis.filter(a=>a.pecaId===p.id),t=hoje();
  const fora=as.find(a=>a.situacao==='Retirado');if(fora)return fora.devolucao<t?{c:'a-red',t:'Atrasada com '+first(fora.cliente),k:'fora'}:{c:'p-ret',t:'Com cliente até '+dm(fora.devolucao),k:'fora'};
  const r=as.filter(a=>a.situacao==='Reservado').sort(byNext)[0];if(r)return{c:'p-res',t:'Reservada '+dm(r.retirada),k:'livre'};
@@ -360,7 +363,7 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
 async function gh(c,path,opt={}){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),45000);
  try{return await fetch(GH+'/repos/'+c.repo+(path?'/contents/'+path:''),Object.assign({cache:'no-store'},opt,{signal:ctl.signal,headers:Object.assign({Authorization:'Bearer '+c.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},opt.headers||{})}))}
  catch(e){throw{code:'rede'}}finally{clearTimeout(t)}}
-const ghErr=r=>r.status===401?'senha':r.status===403?(r.headers.get('x-ratelimit-remaining')==='0'?'rede':'senha'):r.status===404?'repo':'rede';
+const ghErr=r=>r.status===401?'senha':r.status===429?'rede':r.status===403?(r.headers.get('x-ratelimit-remaining')==='0'||r.headers.get('retry-after')?'rede':'senha'):r.status===404?'repo':'rede';
 function b64e(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
 function b64d(x){const s=atob(String(x).replace(/\s/g,'')),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new TextDecoder().decode(u)}
 const blobB64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)});
@@ -383,7 +386,7 @@ async function ghApagaFoto(c,id){if(!fotoOk(id))return;try{const r=await gh(c,'f
 let fotoCache=null;const FKEY=id=>'https://estilosa.local/foto/'+id;
 const abreCache=async()=>{if(fotoCache===null){try{fotoCache=await caches.open('estilosa-fotos')}catch(e){fotoCache=false}}return fotoCache};
 async function ghFoto(c,blob){const id=rid()+rid().slice(0,6);const r=await gh(c,'fotos/'+id+'.jpg',{method:'PUT',body:JSON.stringify({message:'foto '+id,content:await blobB64(blob)}),headers:{'Content-Type':'application/json'}});
- if(!r.ok)throw{code:ghErr(r)};FOTOS.set(id,URL.createObjectURL(blob));const ca=await abreCache();if(ca)ca.put(FKEY(id),new Response(blob,{headers:{'Content-Type':'image/jpeg'}})).catch(()=>{});return{id}}
+ if(!r.ok)throw{code:ghErr(r),espera:+r.headers.get('retry-after')||0};FOTOS.set(id,URL.createObjectURL(blob));const ca=await abreCache();if(ca)ca.put(FKEY(id),new Response(blob,{headers:{'Content-Type':'image/jpeg'}})).catch(()=>{});return{id}}
 const PEND=new Set();
 function pintaFoto(id){const u=FOTOS.get(id);document.querySelectorAll('img[data-gh]').forEach(i=>{if(i.dataset.gh===id&&!i.getAttribute('src'))i.src=u})}
 async function carregaFoto(id){try{let blob=null;const ca=await abreCache();if(ca){const h=await ca.match(FKEY(id));if(h)blob=await h.blob()}
@@ -405,8 +408,8 @@ function checaConflitos(){const ks=chavesConf(),vistos=pega('estilosa.conflitos'
  ask({t:'Atenção: conflito de datas',txt:`A peça ${a.codigo} ficou com ${first(a.cliente)} (${dm(a.retirada)} a ${dm(a.devolucao)}) e com ${first(b.cliente)} (${dm(b.retirada)} a ${dm(b.devolucao)}). Abra e troque a peça ou as datas de uma delas.`,ok:'Ver o aluguel',no:'Depois'}).then(ok=>{if(ok)go('aluguel',{id:a.id})})}
 function base(d){S.aparelhos=Array.isArray(d.aparelhos)?d.aparelhos:[];S.pecas=Array.isArray(d.pecas)?d.pecas:[];S.alugueis=Array.isArray(d.alugueis)?d.alugueis:[];S.despesas=Array.isArray(d.despesas)?d.despesas:[];S.config=d.config||{};S.planilha=d.planilha||'';
  for(const op of FILA)aplicar(op);salvaCache();SYNC.last=Date.now();guarda('estilosa.ultima',SYNC.last);setTimeout(checaConflitos,300)}
-let flushing=false,retryT=0;
-async function flush(){if(flushing||!CFG||!FILA.length)return;flushing=true;SYNC.on=true;pinta();const lote=FILA.slice(0,40);
+let flushing=false,retryT=0,LOTE=false;
+async function flush(){if(flushing||LOTE||!CFG||!FILA.length)return;flushing=true;SYNC.on=true;pinta();const lote=FILA.slice(0,40);
  try{const j=await api({a:'gravar',ops:lote.map(o=>{const x=Object.assign({},o);delete x.q;return x})});const ids=new Set(lote.map(o=>o.q));FILA=FILA.filter(o=>!ids.has(o.q));guarda(K_FILA,FILA);base(j.dados);SYNC.err=''}
  catch(e){SYNC.err=e.code==='senha'?'senha':'rede';clearTimeout(retryT);retryT=setTimeout(flush,20000)}
  finally{flushing=false;SYNC.on=false;pinta();later();if(FILA.length&&!SYNC.err)setTimeout(flush,50)}}
@@ -563,18 +566,19 @@ async function salvarA(p){const D=p.D;for(let s=1;s<=4;s++){const e=vNovo(s,p);i
  if(!ok){render(true);return}if(p.edit){toast('Alterações salvas');back()}else replaceTop('aluguel',{id,novo:1})}
 
 /* ---------- PEÇAS ---------- */
-function scPecas(p){const c=p.c||'',n=k=>S.pecas.filter(x=>x.categoria===k).length;
- return`${RO?'':`<button class="btn line" data-go="pform" data-cat="${esc(c)}" style="margin-bottom:14px">${ic('plus')} Nova peça${c?' '+esc(c):''}</button>`}
- <div class="chips">${[['','Todas',S.pecas.length],...CATS.map(z=>[z[0],z[0],n(z[0])])].map(([k,t,q])=>`<button class="chip ${c===k?'on':''}" data-act="pcat" data-v="${esc(k)}">${k?`<i class="sw" style="--sw:${cat(k)[2]}"></i>`:''}${esc(t)} <small>${q}</small></button>`).join('')}</div>
+function scPecas(p){const c=p.c||'',n=k=>S.pecas.filter(x=>x.categoria===k).length,fl=faltando().length,rc=CATS.some(z=>z[0]===c)?c:'';
+ return`${RO?'':`<div class="two" style="margin-bottom:14px"><button class="btn line" data-go="pform" data-cat="${esc(rc)}">${ic('plus')} Uma peça</button><button class="btn line" data-go="lote" data-cat="${esc(rc)}">${ic('cam')} Várias fotos</button></div>`}
+ ${fl&&!RO?`<div class="warn" style="display:flex;gap:12px;align-items:center;justify-content:space-between"><span>${fl} peça(s) sem nome ou valor</span><button class="btn gold" style="width:auto;min-height:46px;font-size:16px" data-act="completar">Completar</button></div>`:''}
+ <div class="chips">${[...(fl?[['__falta','Falta completar',fl]]:[]),['','Todas',S.pecas.length],...CATS.map(z=>[z[0],z[0],n(z[0])])].map(([k,t,q])=>`<button class="chip ${c===k?'on':''}" data-act="pcat" data-v="${esc(k)}">${k?`<i class="sw" style="--sw:${cat(k)[2]}"></i>`:''}${esc(t)} <small>${q}</small></button>`).join('')}</div>
  <input class="search" type="search" placeholder="Buscar código ou nome" aria-label="Buscar peça" data-q value="${esc(p.q||'')}"><div id="lst"></div>`}
-function lsPecas(p){const c=p.c||'',q=norm(p.q);const L=S.pecas.filter(x=>(!c||x.categoria===c)&&(!q||norm(x.codigo+' '+x.nome+' '+x.tamanho).includes(q))).sort((a,b)=>String(a.codigo).localeCompare(String(b.codigo),'pt',{numeric:true}));
- if(!L.length)return`<p class="empty">${q?'Nenhuma peça com essa busca.':c?'Nenhuma peça em '+esc(c)+' ainda.':'Nenhuma peça cadastrada ainda.'}</p>`;
- return`<div class="grid">${L.map(x=>{const s=stP(x);return`<button class="pc" data-go="peca" data-id="${esc(x.id)}">${ph(x,'pf')}<span class="pcb"><b class="cod">${esc(x.codigo)}</b><span class="nm">${esc(x.nome||'')}</span><small>${esc([x.tamanho,brl(x.valor)].filter(Boolean).join(' · '))}</small><span class="pill ${s.c}">${esc(s.t)}</span></span></button>`}).join('')}</div>`}
+function lsPecas(p){const c=p.c||'',q=norm(p.q);const L=S.pecas.filter(x=>(!c||(c==='__falta'?incompleta(x):x.categoria===c))&&(!q||norm(x.codigo+' '+x.nome+' '+x.tamanho).includes(q))).sort((a,b)=>String(a.codigo).localeCompare(String(b.codigo),'pt',{numeric:true}));
+ if(!L.length)return`<p class="empty">${q?'Nenhuma peça com essa busca.':c==='__falta'?'Todas as peças estão completas.':c?'Nenhuma peça em '+esc(c)+' ainda.':'Nenhuma peça cadastrada ainda.'}</p>`;
+ return`<div class="grid">${L.map(x=>{const s=incompleta(x)?{c:'a-amb',t:'Falta completar'}:stP(x);return`<button class="pc" ${incompleta(x)&&!RO?`data-go="pform" data-fila="1"`:'data-go="peca"'} data-id="${esc(x.id)}">${ph(x,'pf')}<span class="pcb"><b class="cod">${esc(x.codigo)}</b><span class="nm">${esc(x.nome||'')}</span><small>${esc([x.tamanho,brl(x.valor)].filter(Boolean).join(' · '))}</small><span class="pill ${s.c}">${esc(s.t)}</span></span></button>`}).join('')}</div>`}
 function scPeca(p){const x=peca(p.id);if(!x)return gone('Essa peça não existe mais.');
  const as=S.alugueis.filter(a=>a.pecaId===x.id),vivos=as.filter(a=>a.situacao!=='Cancelado'),fatu=r2(as.reduce((s,a)=>s+(a.situacao==='Cancelado'?num(a.pago):num(a.valor)),0)),st=stP(x);
  const prox=as.filter(a=>a.situacao==='Reservado'||a.situacao==='Retirado').sort(byNext),hist=as.filter(a=>a.situacao==='Devolvido'||a.situacao==='Cancelado').sort((u,v)=>String(v.retirada).localeCompare(String(u.retirada)));
  const m=p.m||hoje().slice(0,7),mk={};for(const a of prox){if(!isD(a.retirada)||!isD(a.devolucao))continue;let d=a.retirada,i=0;while(d<=a.devolucao&&i<90){(mk[d]||(mk[d]={})).busy=1;d=addD(d,1);i++}}
- return`${ph(x,'hp')}<h2 class="pt"><span class="cod">${esc(x.codigo)}</span> ${esc(x.nome||'')}</h2>
+ return`${ph(x,'hp')}${incompleta(x)&&!RO?`<p class="warn" style="margin-top:12px">Falta completar o nome ou o valor desta peça.</p><div class="acts"><button class="btn gold" data-go="pform" data-id="${esc(x.id)}" data-fila="1">Completar cadastro</button></div>`:''}<h2 class="pt"><span class="cod">${esc(x.codigo)}</span> ${esc(x.nome||'')}</h2>
  <p class="meta"><i class="sw" style="--sw:${cat(x.categoria)[2]}"></i>${esc(x.categoria||'')}${x.tamanho?` · ${x.categoria==='Bolsas'?'cor':'tamanho'} ${esc(x.tamanho)}`:''} <span class="pill ${st.c}">${esc(st.t)}</span></p>
  ${RO?'':`<div class="acts"><button class="btn gold big" data-go="novo" data-pid="${esc(x.id)}">${ic('plus')} Alugar esta peça</button></div>`}
  <div class="kv"><div><span>Valor do aluguel</span><b>${esc(brl(x.valor))}</b></div><div><span>Vezes alugada</span><b>${vivos.length}</b></div><div><span>Total faturado</span><b>${esc(brl(fatu))}</b></div>${num(x.custo)?`<div><span>Quanto custou</span><b>${esc(brl(x.custo))}</b></div><div><span>${fatu>=num(x.custo)?'Já se pagou e lucrou':'Falta para se pagar'}</span><b>${esc(brl(Math.abs(fatu-num(x.custo))))}</b></div>`:''}</div>
@@ -586,19 +590,22 @@ function scPeca(p){const x=peca(p.id);if(!x)return gone('Essa peça não existe 
 function scPForm(p){if(!p.init){p.init=1;const x=p.id&&peca(p.id);if(x){p.edit=1;p.D={categoria:x.categoria||'',codigo:x.codigo||'',nome:x.nome||'',tamanho:x.tamanho||'',valor:fmtN(x.valor),custo:fmtN(x.custo),obs:x.obs||'',foto:x.foto||'',ct:1}}
   else{const c=p.cat&&CATS.some(z=>z[0]===p.cat)?p.cat:'';p.D={categoria:c,codigo:c?proxCod(c):'',nome:'',tamanho:'',valor:'',custo:'',obs:'',foto:''}}}
  const D=p.D,pv=D.preview||(fotoOk(D.foto)?'1':''),bo=D.categoria==='Bolsas';
- return`<div class="phf">${pv?(D.preview?`<img src="${esc(D.preview)}" alt="Foto da peça">`:imgF(D.foto,'Foto da peça')):`<div class="phe">${ic('cam')}<span>Sem foto ainda</span></div>`}</div>
- ${AS?`<label class="btn line filebtn">${ic('cam')} ${pv?'Trocar a foto':'Tirar ou escolher foto'}<input type="file" accept="image/*" data-photo aria-label="Foto da peça"></label>${pv?'<button class="txtbtn" data-act="rmFoto">Tirar a foto</button>':''}`:'<p class="hint">Para pôr foto, sua conta precisa ter acesso de <b>Editor</b> neste app (peça ao Brayan).</p>'}
- <div class="f"><span>Cor ou tipo</span><div class="chips wrap">${CATS.map(c=>`<button class="chip ${D.categoria===c[0]?'on':''}" data-act="sk" data-k2="categoria" data-v="${esc(c[0])}"><i class="sw" style="--sw:${c[2]}"></i>${esc(c[0])}</button>`).join('')}</div></div>
- <label class="f"><span>Código</span><input data-k="codigo" value="${val(D,'codigo')}" autocapitalize="characters" autocomplete="off" placeholder="Ex.: VD01"></label><p class="hint">O app sugere o próximo número da cor. Pode trocar se quiser.</p>
- <label class="f"><span>Nome ou descrição</span><input data-k="nome" value="${val(D,'nome')}" placeholder="Ex.: Longo verde com brilho"></label>
- <label class="f"><span>${bo?'Cor da bolsa':'Tamanho'}</span><input data-k="tamanho" value="${val(D,'tamanho')}" placeholder="${bo?'Ex.: Dourada':'Ex.: M ou 40-42'}"></label>
- <label class="f"><span>Valor do aluguel (R$)</span><input inputmode="decimal" data-k="valor" value="${val(D,'valor')}" placeholder="Ex.: 300"></label>
- <label class="f"><span>Quanto a peça custou (opcional)</span><input inputmode="decimal" data-k="custo" value="${val(D,'custo')}" placeholder="Ex.: 900"></label><p class="hint">Serve para ver quando a peça já se pagou.</p>
- <label class="f"><span>Observações (opcional)</span><textarea data-k="obs" rows="3">${val(D,'obs')}</textarea></label>
- ${errBox(p)}<div class="bar"><div><button class="btn gold" data-act="savePeca" ${p.saving?'disabled':''}>${p.saving?'Salvando…':'Salvar peça'}</button></div></div>`}
-async function compress(file){const u=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
- const M=1400,k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k));
- const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));if(!b)throw new Error('blob');return b}finally{URL.revokeObjectURL(u)}}
+ const foto=`<div class="phf${p.fila?' mini':''}">${pv?(D.preview?`<img src="${esc(D.preview)}" alt="Foto da peça">`:imgF(D.foto,'Foto da peça')):`<div class="phe">${ic('cam')}<span>Sem foto ainda</span></div>`}</div>`;
+ const fbt=AS?`<label class="btn line filebtn">${ic('cam')} ${pv?'Trocar a foto':'Tirar ou escolher foto'}<input type="file" accept="image/*" data-photo aria-label="Foto da peça"></label>${pv?'<button class="txtbtn" data-act="rmFoto">Tirar a foto</button>':''}`:'';
+ const cor=`<div class="f"><span>Cor ou tipo</span><div class="chips wrap">${CATS.map(c=>`<button class="chip ${D.categoria===c[0]?'on':''}" data-act="sk" data-k2="categoria" data-v="${esc(c[0])}"><i class="sw" style="--sw:${c[2]}"></i>${esc(c[0])}</button>`).join('')}</div></div>`;
+ const cod=`<label class="f"><span>Código</span><input data-k="codigo" value="${val(D,'codigo')}" autocapitalize="characters" autocomplete="off" placeholder="Ex.: VD01"></label><p class="hint">O app sugere o próximo número da cor. Pode trocar se quiser.</p>`;
+ const nome=`<label class="f"><span>Nome ou descrição</span><input data-k="nome" value="${val(D,'nome')}" placeholder="Ex.: Longo verde com brilho" enterkeyhint="next"></label>
+ <label class="f"><span>${bo?'Cor da bolsa':'Tamanho'}</span><input data-k="tamanho" value="${val(D,'tamanho')}" placeholder="${bo?'Ex.: Dourada':'Ex.: M ou 40-42'}" enterkeyhint="next"></label>
+ <label class="f"><span>Valor do aluguel (R$)</span><input inputmode="decimal" data-k="valor" value="${val(D,'valor')}" placeholder="Ex.: 300"></label>`;
+ const resto=`<label class="f"><span>Quanto a peça custou (opcional)</span><input inputmode="decimal" data-k="custo" value="${val(D,'custo')}" placeholder="Ex.: 900"></label><p class="hint">Serve para ver quando a peça já se pagou.</p>
+ <label class="f"><span>Observações (opcional)</span><textarea data-k="obs" rows="3">${val(D,'obs')}</textarea></label>`;
+ const bar=`${errBox(p)}<div class="bar"><div><button class="btn gold" data-act="savePeca" ${p.saving?'disabled':''}>${p.saving?'Salvando…':p.fila?'Salvar e ir para a próxima':'Salvar peça'}</button></div></div>`;
+ if(p.fila)return`<p class="hint"><b>${esc(D.codigo)}</b> · ${esc(D.categoria)}. Escreva o nome, o tamanho e o valor. Ao salvar, o app já abre a próxima.</p>${foto}${nome}
+ <details class="faq" style="margin-top:14px"><summary>Trocar foto, cor, código e mais</summary><div>${fbt}${cor}${cod}${resto}</div></details>${bar}`;
+ return`${foto}${fbt}${cor}${cod}${nome}${resto}${bar}`}
+async function compress(file,M=1400,q=.82){const u=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+ const k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw new Error('blob');return b}finally{URL.revokeObjectURL(u)}}
 
 /* ---------- RESUMO ---------- */
 function scResumo(p){const m=p.m||hoje().slice(0,7),y=m.slice(0,4),F=fat(m),d=desp(m),l=r2(F.f-d),A=S.alugueis,t=hoje(),lim=addD(t,7);
@@ -662,8 +669,8 @@ function scAjuda(){const Q=(t,b)=>`<details><summary>${t}</summary><div>${b}</di
 
 /* ---------- telas ---------- */
 const SC={inicio:{t:'',h:scInicio},alugueis:{t:'Aluguéis',h:scAlugueis,l:lsAlugueis},pecas:{t:'Peças',h:scPecas,l:lsPecas},resumo:{t:'Resumo',h:scResumo},mais:{t:'Mais',h:scMais},
- aluguel:{t:'Aluguel',h:scAluguel},novo:{t:p=>p.edit?'Editar aluguel':'Novo aluguel',form:1,h:scNovo,l:lsNovo},peca:{t:'Peça',h:scPeca},pform:{t:p=>p.edit?'Editar peça':'Nova peça',form:1,h:scPForm},
- despesas:{t:'Despesas',h:scDespesas},dform:{t:p=>p.edit?'Editar despesa':'Nova despesa',form:1,h:scDForm},clientes:{t:'Clientes',h:scClientes,l:lsClientes},cliente:{t:'Cliente',h:scCliente},ajuda:{t:'Como usar',h:scAjuda},ajustes:{t:'Dados da loja',form:1,h:scAjustes},setup:{t:'Conectar aos dados',form:1,h:scSetup},avisos:{t:'Avisos no celular',form:1,h:scAvisos}};
+ aluguel:{t:'Aluguel',h:scAluguel},novo:{t:p=>p.edit?'Editar aluguel':'Novo aluguel',form:1,h:scNovo,l:lsNovo},peca:{t:'Peça',h:scPeca},pform:{t:p=>p.fila?'Completar ('+faltando().length+' faltando)':p.edit?'Editar peça':'Nova peça',form:1,h:scPForm},
+ despesas:{t:'Despesas',h:scDespesas},dform:{t:p=>p.edit?'Editar despesa':'Nova despesa',form:1,h:scDForm},clientes:{t:'Clientes',h:scClientes,l:lsClientes},cliente:{t:'Cliente',h:scCliente},ajuda:{t:'Como usar',h:scAjuda},ajustes:{t:'Dados da loja',form:1,h:scAjustes},setup:{t:'Conectar aos dados',form:1,h:scSetup},lote:{t:'Várias fotos de uma vez',form:1,h:scLote},avisos:{t:'Avisos no celular',form:1,h:scAvisos}};
 const TIPOS=[['conflito','Conflito de datas','Na hora em que a mesma peça ficar com duas clientes nas mesmas datas.'],['manha','Bom dia, por volta das 8h','Quem busca, quem devolve e quem está atrasada no dia.'],['vespera','Véspera, por volta das 19h','Quem busca e devolve amanhã, pra mandar o lembrete.'],['mes','Fechamento do mês','No dia 1º, o lucro do mês que passou.'],['novos','Nova reserva de outro aparelho','Pra acompanhar o que é lançado em outro celular.'],['atualizacao','Atualização do app','Quando sair uma versão nova do app.']];
 const TPAD={conflito:true,manha:true,vespera:true,mes:true,novos:false,atualizacao:true};
 const meuAp=()=>(S.aparelhos||[]).find(a=>a.id===APARELHO);
@@ -681,6 +688,16 @@ function scAvisos(p){const me=meuAp();if(!p.init){p.init=1;const t=Object.assign
  <div class="f"><span>O que avisar</span></div>${TIPOS.map(([k,t,d])=>`<label class="ck"><input type="checkbox" data-k="${k}" ${D[k]?'checked':''}><span><b>${t}</b><br><small style="color:var(--mut);font-weight:600">${d}</small></span></label>`).join('')}
  ${on?`<div class="acts"><button class="btn line" data-act="testeAviso">${ic('bell')} Mandar um aviso de teste</button><button class="btn dline" data-act="desligaAvisos">Desligar avisos neste aparelho</button></div><p class="hint">O aviso de teste chega em 1 ou 2 minutos.</p>`:''}
  ${errBox(p)}<div class="bar"><div><button class="btn gold" data-act="${on?'salvaAvisos':'ativarAvisos'}" ${p.saving?'disabled':''}>${p.saving?'Ligando…':on?'Salvar escolhas':'Ligar avisos neste aparelho'}</button></div></div>`}
+function codsLote(c,n){const pre=cat(c)[1];let mx=0;for(const x of S.pecas){const m=String(x.codigo||'').trim().toUpperCase().match(new RegExp('^'+pre+'(\\d+)$'));if(m)mx=Math.max(mx,+m[1])}return Array.from({length:n},(_,i)=>pre+pad(mx+1+i))}
+function scLote(p){if(!p.init){p.init=1;p.D={categoria:CATS.some(z=>z[0]===p.cat)?p.cat:'',valor:'',arqs:[]}}const D=p.D,n=D.arqs.length,cods=D.categoria?codsLote(D.categoria,n):[];
+ return`<p class="hint">Cada foto vira uma peça, com o código criado sozinho. Depois é só tocar em <b>Completar</b> e escrever o nome, o tamanho e o valor de cada uma.</p>
+ <div class="f"><span>1. Cor ou tipo destas peças</span><div class="chips wrap">${CATS.map(c=>`<button class="chip ${D.categoria===c[0]?'on':''}" data-act="sk" data-k2="categoria" data-v="${esc(c[0])}" ${p.saving?'disabled':''}><i class="sw" style="--sw:${c[2]}"></i>${esc(c[0])}</button>`).join('')}</div></div>
+ <label class="f"><span>2. Valor do aluguel (opcional, se for igual para todas)</span><input inputmode="decimal" data-k="valor" value="${val(D,'valor')}" placeholder="Ex.: 250"></label>
+ <div class="f"><span>3. Fotos</span></div>${p.saving?'':`<label class="btn line filebtn">${ic('cam')} ${n?'Escolher mais fotos':'Escolher as fotos'}<input type="file" accept="image/*" multiple data-lote aria-label="Fotos das peças"></label>`}
+ ${n?`<p class="hint">${n} foto(s)${cods.length?': '+esc(cods[0])+(n>1?' até '+esc(cods[n-1]):''):''}</p><div class="grid">${D.arqs.map((a,i)=>`<div class="pc"><span class="ph pf" style="--sw:${cat(D.categoria)[2]}"><span class="hg">${ic('hanger')}</span><img data-ti="${a.k}" ${a.thumb?`src="${a.thumb}"`:''} alt=""></span><span class="pcb"><b class="cod">${esc(cods[i]||'—')}</b>${p.saving?'':`<button class="txtbtn" data-act="tiraLote" data-v="${a.k}">Tirar</button>`}</span></div>`).join('')}</div>`:''}
+ ${p.prog?`<p class="warn">${esc(p.prog)}</p>`:''}${errBox(p)}
+ <div class="bar"><div><button class="btn gold" data-act="salvaLote" ${!n||p.saving?'disabled':''}>${p.saving?'Enviando…':n?'Cadastrar '+n+' peça(s)':'Escolha as fotos'}</button></div></div>`}
+async function thumbsLote(p){if(p.gerando)return;p.gerando=1;try{for(const a of p.D.arqs.slice()){if(a.thumb||a.ruim)continue;try{a.thumb=URL.createObjectURL(await compress(a.file,320,.7))}catch(e){a.ruim=1}const el=document.querySelector('img[data-ti="'+a.k+'"]');if(el&&a.thumb)el.src=a.thumb}}finally{p.gerando=0}}
 const tiposDe=D=>{const t={};for(const[k]of TIPOS)t[k]=!!D[k];return t};
 let novaVersao=null;
 async function checaVersao(){if(location.protocol!=='https:'&&location.hostname!=='127.0.0.1')return;try{const r=await fetch('versao.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==VERSAO){novaVersao=j;mostraVersao()}}catch(e){}}
@@ -698,7 +715,7 @@ let rq=0;const later=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;render(false
 function render(force){const c=cur(),sc=SC[c.n]||SC.inicio,tt=typeof sc.t==='function'?sc.t(c.p):sc.t;document.body.classList.toggle('isform',!!sc.form);
  const left=stack.length>1?(sc.form?'<button class="hb" data-act="cancelar">Cancelar</button>':`<button class="hb" data-act="voltar" aria-label="Voltar">${ic('back')}</button>`):'';
  HD.innerHTML=(c.n==='inicio'?`<h1 class="brand">${esc(loja())}</h1>`:`${left}<h1>${esc(tt)}</h1>`)+'<button id="sync" class="sy" data-act="sincronizar" aria-live="polite"></button>';pinta();
- const tab=TOP.includes(c.n)?c.n:({setup:'mais',aluguel:'alugueis',novo:'inicio',peca:'pecas',pform:'pecas',despesas:'mais',dform:'mais',clientes:'mais',cliente:'mais',ajuda:'mais',ajustes:'mais'})[c.n];
+ const tab=TOP.includes(c.n)?c.n:({setup:'mais',lote:'pecas',avisos:'mais',aluguel:'alugueis',novo:'inicio',peca:'pecas',pform:'pecas',despesas:'mais',dform:'mais',clientes:'mais',cliente:'mais',ajuda:'mais',ajustes:'mais'})[c.n];
  NAV.querySelectorAll('button').forEach(b=>{const on=b.dataset.go===tab;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
  if(EST!=='pronto'&&c.n!=='setup'){V.innerHTML=EST==='sem'?`<div class="state"><h2>Sem internet</h2><p>Na primeira vez o app precisa de internet para baixar os dados. Conecte o celular e toque abaixo.</p><button class="btn gold" data-act="sincronizar">Tentar de novo</button></div>`:EST==='erro'?`<div class="state"><h2>O app perdeu o acesso aos dados</h2><p>A chave de acesso venceu ou foi trocada. Peça ao Brayan para conectar de novo.</p><button class="btn line" data-go="setup">Conectar</button></div>`:`<div class="state"><h2>Abrindo a loja…</h2><p>Só um instante.</p></div>`;return}
  if(sc.form&&!force)return;
@@ -749,6 +766,7 @@ const ACT={
   const ok=await put('pecas',id,doc);p.saving=0;if(!ok){render(true);return}
   if(old&&old!==foto&&AS)AS.delete(old).catch(()=>{});if(D.preview)URL.revokeObjectURL(D.preview);
   const below=stack[stack.length-2];if(!p.edit&&below&&below.n==='novo'&&below.p.D){below.p.D.pecaId=id;below.p.D.valor=fmtN(doc.valor);below.p.c=''}
+  if(p.fila){const nx=faltando().find(z=>z.id!==id);if(nx){toast('Salva! Agora a '+nx.codigo);replaceTop('pform',{id:nx.id,fila:1})}else{toast('Pronto! Todas as peças completas.');back()}return}
   if(p.edit||(below&&below.n==='novo')){toast(p.edit?'Peça salva':'Peça cadastrada');back()}else{toast('Peça cadastrada');replaceTop('peca',{id})}},
  delPeca:async b=>{const x=peca(b.dataset.id);if(!x)return;const at=S.alugueis.filter(a=>a.pecaId===x.id&&(a.situacao==='Reservado'||a.situacao==='Retirado'));
   if(at.length){await ask({t:'Ainda não dá pra apagar',txt:`Essa peça tem ${at.length} aluguel(éis) em andamento. Finalize ou cancele antes.`,ok:'Entendi',no:''});return}
@@ -762,6 +780,21 @@ const ACT={
  saveCfg:async()=>{const p=P(),D=p.D;if(p.saving)return;if(D.whatsapp&&!telOk(D.whatsapp)){p.err='O WhatsApp precisa ter DDD. Ex.: (27) 99733-3789';render(true);return}p.saving=1;render(true);
   const ok=await put('config','loja',{nome:String(D.nome||'').trim()||'Estilosa',whatsapp:dig(D.whatsapp),pix:String(D.pix||'').trim(),atualizadoEm:agora()});p.saving=0;if(ok){toast('Dados salvos');back()}else render(true)},
  exportar:b=>exportar(b),
+ completar:()=>{const x=faltando()[0];if(x)go('pform',{id:x.id,fila:1})},
+ tiraLote:b=>{const p=P(),i=p.D.arqs.findIndex(a=>a.k===b.dataset.v);if(i>=0){const a=p.D.arqs[i];if(a.thumb)URL.revokeObjectURL(a.thumb);p.D.arqs.splice(i,1)}render(true)},
+ salvaLote:async()=>{const p=P(),D=p.D;if(p.saving)return;p.err='';
+  if(!D.categoria){p.err='Escolha a cor ou tipo destas peças.';render(true);scrollErr();return}
+  if(!D.arqs.length)return;if(!navigator.onLine){p.err='Precisa de internet para enviar as fotos.';render(true);scrollErr();return}
+  p.saving=1;LOTE=true;let ok=0,ruins=0,wl=null;const total=D.arqs.length,v=r2(num(D.valor));
+  try{wl=await navigator.wakeLock.request('screen')}catch(e){}
+  try{while(D.arqs.length){const a=D.arqs[0],t0=Date.now();p.prog=`Enviando ${ok+ruins+1} de ${total}… deixe o app aberto e a tela ligada.`;render(true);
+    let blob=null;try{blob=await compress(a.file)}catch(e){ruins++;D.arqs.shift();continue}
+    let r;try{r=await AS.upload(blob)}catch(e){if(e&&e.code==='rede'){p.prog='A internet ou o GitHub pediu uma pausa. Tentando de novo…';render(true);await espera(Math.min(60,e.espera||15)*1000);r=await AS.upload(blob)}else throw e}
+    const now=agora();await put('pecas',newId(),{codigo:proxCod(D.categoria),categoria:D.categoria,nome:'',tamanho:'',valor:v,custo:0,obs:'',foto:r.id,criadoEm:now,atualizadoEm:now});
+    if(a.thumb)URL.revokeObjectURL(a.thumb);D.arqs.shift();ok++;const dt=Date.now()-t0;if(dt<1300)await espera(1300-dt)}}
+  catch(e){p.err=`Parou na foto ${ok+ruins+1} (${e&&e.code==='offline'?'sem internet':e&&e.code==='senha'?'sem acesso aos dados':'falha no envio'}). ${ok} peça(s) já foram cadastradas. Toque em Cadastrar para continuar as que faltam.`}
+  finally{LOTE=false;p.saving=0;p.prog='';try{wl&&wl.release()}catch(e){}flush()}
+  if(!D.arqs.length){p.dirty=0;toast(`${ok} peça(s) cadastrada(s)!`+(ruins?` ${ruins} foto(s) não abriram.`:''));stack.pop();go('pecas',{c:'__falta'})}else{render(true);scrollErr()}},
  naoAvisos:()=>{guarda('estilosa.semAvisos',1);render(true)},
  atualizarApp:async()=>{const b=$('#upd button');if(b){b.disabled=true;b.textContent='Atualizando…'}try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()},
  ativarAvisos:async()=>{const p=P();if(p.saving)return;p.err='';
@@ -806,6 +839,7 @@ document.addEventListener('input',e=>{const el=e.target;if(el.closest('.ov'))ret
  const k=el.dataset.k;if(!k||!p.D||el.type==='date')return;p.D[k]=el.type==='checkbox'?el.checked:el.value;p.dirty=1;
  if(k==='codigo')p.D.ct=1;if(k==='cliente'){const s=$('#sug');if(s)s.innerHTML=sugHtml(el.value)}if(el.type==='checkbox')render(true)});
 document.addEventListener('change',e=>{const el=e.target;if(el.closest('.ov'))return;const p=cur().p;if(!p.D)return;
+ if(el.type==='file'&&el.hasAttribute('data-lote')){const fs=[...(el.files||[])].filter(f=>!f.type||/^image\//.test(f.type));for(const f of fs)p.D.arqs.push({file:f,k:rid(),thumb:''});p.dirty=1;el.value='';render(true);thumbsLote(p);return}
  if(el.type==='file'&&el.hasAttribute('data-photo')){const f=el.files&&el.files[0];if(!f)return;if(f.type&&!/^image\//.test(f.type)){toast('Escolha uma foto.');return}if(p.D.preview)URL.revokeObjectURL(p.D.preview);p.D.file=f;p.D.preview=URL.createObjectURL(f);p.dirty=1;render(true);return}
  if(el.type==='date'){const k=el.dataset.k;p.D[k]=el.value;p.dirty=1;if(k==='retirada'&&isD(el.value)&&(!isD(p.D.devolucao)||p.D.devolucao<el.value))p.D.devolucao=addD(el.value,2);render(true)}});
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG')return;const id=t.dataset.fid;if(id&&fotoOk(id)&&!t.dataset.alt){t.dataset.alt='1';t.src='https://drive.google.com/thumbnail?id='+id+'&sz=w1000'}else t.classList.add('broken')},true);
