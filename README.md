@@ -37,6 +37,19 @@ Em **Mais > Avisos no celular**, cada aparelho liga os avisos e escolhe quais qu
 Quem manda os avisos é um robô do GitHub Actions no repositório `estilosa-dados` (`.github/workflows/avisos.yml`). Ele roda quando o app grava algo que pode gerar aviso (o commit vem marcado com `[avisar]`) e nos horários marcados. O GitHub pode atrasar os horários em alguns minutos.
 No **iPhone**, os avisos só funcionam com o app colocado na Tela de Início (Safari > Compartilhar > Adicionar à Tela de Início).
 
+## Catálogo para clientes
+
+Página pública em **https://guimaraesbrayan7-stack.github.io/estilosa/catalogo/**. Ela mostra só as peças completas (com foto, nome e valor), deixa a cliente filtrar por cor e pela data da festa e tem o botão **Quero esse**, que abre o WhatsApp da loja. Nenhum dado de cliente aparece: das reservas, só saem as datas ocupadas, e cada devolução ganha +1 dia de folga para lavar.
+No app: **Mais > Catálogo para clientes** monta o link (com data e cor, se quiser) e manda no WhatsApp. Ali também dá para esconder os preços.
+
+Quem atualiza o catálogo é o robô do `estilosa-dados`. Para ele conseguir publicar aqui, crie uma chave e guarde como segredo:
+1. Em `github.com/settings/personal-access-tokens/new`, crie uma chave chamada `robo catalogo`, com **No expiration**, **Only select repositories** → `estilosa` e **Contents: Read and write**. Copie a chave.
+2. Em `github.com/guimaraesbrayan7-stack/estilosa-dados/settings/secrets/actions`, toque em **New repository secret**, use o nome `CATALOGO_TOKEN`, cole a chave e salve.
+
+## Cópia de segurança semanal
+
+Toda segunda de manhã, o robô salva `backups/estilosa-AAAA-MM-DD.xlsx` no `estilosa-dados` e guarda as 12 mais recentes. No app, fica em **Mais > Cópias semanais em Excel**.
+
 ## Publicar uma atualização do app
 
 1. Mude `VERSAO` no `index.html` e o `v` do `versao.json` para o mesmo valor (ex.: `2026-12-10.1`), e escreva em `notas` o que mudou.
