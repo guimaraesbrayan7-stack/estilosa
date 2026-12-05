@@ -98,7 +98,7 @@ main{padding-bottom:110px}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CORES={'Preto':'#151515','Branco':'#f4f1ea','Nude':'#d9b99b','Rosa':'#f2a7bb','Vermelho-Marsalla':'#8e1f30','Fúcsia':'#d4237a','Terracota':'#c0643c','Marrom':'#6b4226','Amarelo':'#efc443','Verde':'#2e8b57','Azul':'#2f5fb3','Lilás':'#b39ddb','Dourado e Prata':'linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)','Estampado':'repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)','Plus Size':'#6b4e9b','Damas':'linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)','15 anos':'linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)','Bolsas':'#7a5a3a','Jóias':'#c9ccd1'};
+const CORES={'Preto':'#151515','Branco':'#f4f1ea','Nude':'#d9b99b','Rosa':'#f2a7bb','Vermelho-Marsalla':'#8e1f30','Fúcsia':'#d4237a','Terracota':'#c0643c','Marrom':'#6b4226','Amarelo':'#efc443','Verde':'#2e8b57','Azul':'#2f5fb3','Lilás':'#b39ddb','Dourado e Prata':'linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)','Estampado':'repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)','Plus Size':'#6b4e9b','Damas':'linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)','15 anos':'linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)','Bolsas':'#7a5a3a','Jóias':'#c9ccd1','Sapatos':'#5b4636','Acessórios':'#a58fb0'};
 const TAGS=['Plus Size','Damas','15 anos'];
 const ORDEM=[...Object.keys(CORES).filter(k=>!TAGS.includes(k)),...TAGS];
 const naCor=(i,c)=>i.cat===c||(Array.isArray(i.tg)&&i.tg.includes(c));
