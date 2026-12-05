@@ -44,6 +44,7 @@ body.isform main{padding-bottom:calc(120px + var(--sb))}
 .nav button{border:0;background:none;color:var(--mut);display:grid;justify-items:center;gap:3px;padding:9px 2px 10px;font-size:13.5px;font-weight:800;min-height:66px}
 .nav svg{width:27px;height:27px}
 .nav button.on{color:var(--gold2)}
+.nav button{position:relative}.nav .bd{position:absolute;top:5px;left:calc(50% + 5px);min-width:21px;height:21px;padding:0 6px;border-radius:11px;font:800 12.5px/21px Mulish,sans-serif;text-align:center;color:#1b1307;background:var(--gold2);box-shadow:0 0 0 2px #0a0806}.nav .bd.r{background:#e5534b;color:#fff}.nav .bd.a{background:var(--amb)}
 .nav button.on svg{filter:drop-shadow(0 0 6px rgba(242,217,147,.45))}
 body.isform .nav{display:none}
 @media(min-width:700px){.top{padding-inline:max(16px,calc(50% - 320px))}.nav{left:50%;right:auto;width:640px;transform:translateX(-50%);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0}main{padding-top:24px}}
@@ -244,7 +245,7 @@ down:'<path d="M12 3.5v12M7 11l5 5 5-5M4 20.5h16"/>',
 cam:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/>',
 chev:'<path d="m9 5 7 7-7 7"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>'};
-const VERSAO='2026-12-05.5';
+const VERSAO='2026-12-05.6';
 const VAPID='BFZD-zAJBNQwk7jPhzJTc2gL7AP4dZQNbgBPQKzE41xb6PwK48rJ2iW552ik3WcyPpdtsDkYCvbHXOFGuMYgQSs';
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Marrom','MM','#6b4226'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Damas','DM','linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)'],['15 anos','XV','linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1']];
@@ -722,6 +723,11 @@ async function presenca(forcar){if(!GHM()||EST!=='pronto'||document.visibilitySt
  catch(e){}finally{PRES.ocupado=0;pintaPres()}}
 function pintaPres(){const el=$('#pres');if(!el)return;const o=PRES.outros;if(!o.length){el.innerHTML='';el.removeAttribute('aria-label');return}
  const nm=String(o[0].nome||'');el.innerHTML=`<i></i>${esc(o.length>1?o.length+' online':(nm.length>14?nm.slice(0,13)+'…':nm))}`;el.setAttribute('aria-label',o.map(x=>x.nome).join(', ')+' usando o app agora')}
+function pintaAbas(){if(EST!=='pronto')return;const t=hoje(),hj=S.alugueis.filter(a=>(a.situacao==='Reservado'&&a.retirada===t)||(a.situacao==='Retirado'&&a.devolucao===t)).length,at=S.alugueis.filter(serio).length,fl=faltando().length;
+ const m={inicio:[hj,'g','movimento(s) hoje'],alugueis:[at,'r','precisando de atenção'],pecas:[fl,'a','para completar']};
+ NAV.querySelectorAll('button').forEach(b=>{const v=m[b.dataset.go],nome=b.textContent.replace(/\d+\+?$/,'').trim();let e=b.querySelector('.bd');
+  if(!v||!v[0]){if(e)e.remove();b.removeAttribute('aria-label');return}if(!e){e=document.createElement('b');b.appendChild(e)}e.className='bd '+v[1];e.textContent=v[0]>99?'99+':String(v[0]);b.setAttribute('aria-label',nome+', '+v[0]+' '+v[2])});
+ try{const n=hj+at;if(navigator.setAppBadge){if(n)navigator.setAppBadge(n).catch(()=>{});else navigator.clearAppBadge().catch(()=>{})}}catch(e){}}
 const editandoOutro=id=>PRES.outros.find(o=>o.peca&&o.peca===id);
 const proxFaltando=(ign)=>{const L=faltando().filter(z=>z.id!==ign);return L.find(z=>!editandoOutro(z.id))||L[0]};
 let novaVersao=null;
@@ -741,7 +747,7 @@ function render(force){const c=cur(),sc=SC[c.n]||SC.inicio,tt=typeof sc.t==='fun
  const left=stack.length>1?(sc.form?'<button class="hb" data-act="cancelar">Cancelar</button>':`<button class="hb" data-act="voltar" aria-label="Voltar">${ic('back')}</button>`):'';
  HD.innerHTML=(c.n==='inicio'?`<h1 class="brand">${esc(loja())}</h1>`:`${left}<h1>${esc(tt)}</h1>`)+'<button id="pres" class="pr" data-act="verPresenca"></button><button id="sync" class="sy" data-act="sincronizar" aria-live="polite"></button>';pinta();pintaPres();const ck=c.n+'|'+(c.p.id||'');if(ck!==PRES.tela){PRES.tela=ck;clearTimeout(PRES.t);PRES.t=setTimeout(()=>presenca(false),1200)}
  const tab=TOP.includes(c.n)?c.n:({setup:'mais',lote:'pecas',avisos:'mais',aluguel:'alugueis',novo:'inicio',peca:'pecas',pform:'pecas',despesas:'mais',dform:'mais',clientes:'mais',cliente:'mais',ajuda:'mais',ajustes:'mais'})[c.n];
- NAV.querySelectorAll('button').forEach(b=>{const on=b.dataset.go===tab;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+ NAV.querySelectorAll('button').forEach(b=>{const on=b.dataset.go===tab;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});pintaAbas();
  if(EST!=='pronto'&&c.n!=='setup'){V.innerHTML=EST==='sem'?`<div class="state"><h2>Sem internet</h2><p>Na primeira vez o app precisa de internet para baixar os dados. Conecte o celular e toque abaixo.</p><button class="btn gold" data-act="sincronizar">Tentar de novo</button></div>`:EST==='erro'?`<div class="state"><h2>O app perdeu o acesso aos dados</h2><p>A chave de acesso venceu ou foi trocada. Peça ao Brayan para conectar de novo.</p><button class="btn line" data-go="setup">Conectar</button></div>`:`<div class="state"><h2>Abrindo a loja…</h2><p>Só um instante.</p></div>`;return}
  if(sc.form&&!force)return;
  const ae=document.activeElement;if(!force&&ae&&V.contains(ae)&&ae.matches('input,textarea')){lst();return}
