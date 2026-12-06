@@ -89,6 +89,7 @@ body.isform .nav{display:none}
 .ar.slot{grid-template-columns:62px minmax(0,1fr);border-style:dashed}.ar.slot .hr{font:700 19px 'Playfair Display',serif;color:var(--gold2);text-align:center}.ar.slot.past{opacity:.45}.ar.slot:disabled{cursor:default}
 .ar .k{color:var(--gold2);font-weight:800;font-size:15px}
 .pl{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.why{display:block;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--ambbg);color:var(--amb);font-weight:700;font-size:14px;line-height:1.35}
 .due{color:var(--amb);font-weight:800;font-size:14.5px;align-self:center}
 .ph{position:relative;display:block;overflow:hidden;background:var(--sw,#3a3227);border-radius:12px}
 .ph .hg{position:absolute;left:50%;top:50%;width:44%;max-width:56px;aspect-ratio:1;transform:translate(-50%,-50%);padding:9%;border-radius:50%;background:rgba(0,0,0,.42);color:var(--gold2)}
@@ -301,7 +302,7 @@ down:'<path d="M12 3.5v12M7 11l5 5 5-5M4 20.5h16"/>',
 cam:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/>',
 chev:'<path d="m9 5 7 7-7 7"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>'};
-const VERSAO='2026-12-06.13';
+const VERSAO='2026-12-06.14';
 const VAPID='BFZD-zAJBNQwk7jPhzJTc2gL7AP4dZQNbgBPQKzE41xb6PwK48rJ2iW552ik3WcyPpdtsDkYCvbHXOFGuMYgQSs';
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Marrom','MM','#6b4226'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Damas','DM','linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)'],['15 anos','XV','linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1'],['Sapatos','SP','#5b4636'],['Acessórios','AC','#a58fb0']];
@@ -373,12 +374,12 @@ const listaPt=v=>v.length<2?(v[0]||''):v.slice(0,-1).join(', ')+' e '+v[v.length
 function principal(D){const L=(D.pecas||[]).filter(id=>peca(id));return L.find(id=>!ACESS.includes(peca(id).categoria))||L[0]||''}
 function choques(pid,ret,dev,ign){const o=[];if(!isD(ret)||!isD(dev))return o;for(const a of S.alugueis){if(!usaPeca(a,pid)||a.id===ign||a.situacao==='Cancelado'||a.situacao==='Devolvido'||!isD(a.retirada)||!isD(a.devolucao))continue;const lo=ret>a.retirada?ret:a.retirada,hi=dev<a.devolucao?dev:a.devolucao;if(lo>hi)continue;o.push({a,grave:lo<hi})}return o}
 function alertas(a){const t=hoje(),o=[];if(a.situacao==='Cancelado')return o;
- if(a.situacao==='Retirado'&&isD(a.devolucao)&&a.devolucao<t)o.push({c:'red',t:'Devolução atrasada'});
- if(a.situacao==='Reservado'&&isD(a.retirada)&&a.retirada<t)o.push({c:'amb',t:'Confirmar retirada'});
- if(ajVivo(a)&&a.ajuste<t)o.push({c:'amb',t:'Confirmar ajuste'});
- if(a.situacao!=='Devolvido'){const c=pidsA(a).flatMap(pid=>choques(pid,a.retirada,a.devolucao,a.id));if(c.some(x=>x.grave))o.push({c:'red',t:'Conflito de datas'});else if(c.length)o.push({c:'info',t:'Mesmo dia de outra cliente'})}
- if(num(a.pago)>num(a.valor)+.004)o.push({c:'amb',t:'Pago a mais que o valor'});
- if(a.situacao==='Devolvido'&&falta(a)>0)o.push({c:'amb',t:'Devolvido com saldo a receber'});
+ if(a.situacao==='Retirado'&&isD(a.devolucao)&&a.devolucao<t)o.push({c:'red',t:'Devolução atrasada',m:`Era para devolver ${curto(a.devolucao)} e ainda não foi marcada como devolvida. Se ela já trouxe, toque em Cliente devolveu a peça; se não, cobre a cliente.`});
+ if(a.situacao==='Reservado'&&isD(a.retirada)&&a.retirada<t)o.push({c:'amb',t:'Confirmar retirada',m:`A busca era ${curto(a.retirada)} e ninguém marcou que ela buscou. Se buscou, toque em Cliente buscou a peça; se não, mude a data.`});
+ if(ajVivo(a)&&a.ajuste<t)o.push({c:'amb',t:'Confirmar ajuste',m:`O ajuste era ${quandoAj(a)} e ninguém marcou se foi feito. Se ela veio, toque em Ajuste feito; se não, marque outra data.`});
+ if(a.situacao!=='Devolvido'){const c=pidsA(a).flatMap(pid=>choques(pid,a.retirada,a.devolucao,a.id));if(c.some(x=>x.grave))o.push({c:'red',t:'Conflito de datas',m:'Outra cliente está com a mesma peça nessas datas. Troque a peça ou as datas de um dos aluguéis.'});else if(c.length)o.push({c:'info',t:'Mesmo dia de outra cliente'})}
+ if(num(a.pago)>num(a.valor)+.004)o.push({c:'amb',t:'Pago a mais que o valor',m:`Está marcado ${brl(num(a.pago))} pago, mais que o valor de ${brl(num(a.valor))}. Confira o valor ou o pagamento.`});
+ if(a.situacao==='Devolvido'&&falta(a)>0)o.push({c:'amb',t:'Devolvido com saldo a receber',m:`Ela já devolveu, mas ainda falta receber ${brl(falta(a))}.`});
  if(a.situacao==='Reservado'&&a.retirada===t)o.push({c:'info',t:'Busca hoje'});
  if(a.situacao==='Retirado'&&a.devolucao===t)o.push({c:'info',t:'Devolve hoje'});
  return o}
@@ -628,8 +629,8 @@ function pagSheet(a,sug,titulo){return new Promise(res=>{let forma=a.pagamento||
   const v=r2(num(o.querySelector('#pv').value)),pe=o.querySelector('#pe');if(!(v>0)){pe.hidden=false;pe.textContent='Escreva o valor. Ex.: 150';return}if(v>falta(a)+.004){pe.hidden=false;pe.textContent=`Isso é mais do que falta (${brl(falta(a))}).`;return}o._done=null;o.remove();res({v,forma})})})}
 
 /* ---------- pedaços de tela ---------- */
-function rowA(a,extra){const p=peca(a.pecaId),f=falta(a),al=alertas(a);
- return`<button class="ar" data-go="aluguel" data-id="${esc(a.id)}">${ph(p||{categoria:a.categoria})}<span class="tx">${extra?`<span class="k">${esc(extra)}</span>`:''}<b>${esc(a.cliente||'Sem nome')}</b><small>${esc(codA(a))} · ${esc(nomeP(a))}</small>${extrasA(a).length?`<small>+ levou junto: ${esc(extrasA(a).map(e=>exInfo(e).cod).join(', '))}</small>`:''}${ajVivo(a)?`<small>Ajuste ${esc(quandoAj(a))}</small>`:''}<small>Busca ${esc(curto(a.retirada))} · devolve ${esc(curto(a.devolucao))}</small><span class="pl"><span class="pill ${SITC[a.situacao]||''}">${esc(a.situacao||'')}</span>${al.map(x=>`<span class="pill a-${x.c}">${esc(x.t)}</span>`).join('')}${f>0?`<span class="due">falta ${esc(brl(f))}</span>`:''}</span></span></button>`}
+function rowA(a,extra,why){const p=peca(a.pecaId),f=falta(a),al=alertas(a),ms=why?al.filter(x=>x.m).map(x=>x.m):[];
+ return`<button class="ar" data-go="aluguel" data-id="${esc(a.id)}">${ph(p||{categoria:a.categoria})}<span class="tx">${extra?`<span class="k">${esc(extra)}</span>`:''}<b>${esc(a.cliente||'Sem nome')}</b><small>${esc(codA(a))} · ${esc(nomeP(a))}</small>${extrasA(a).length?`<small>+ levou junto: ${esc(extrasA(a).map(e=>exInfo(e).cod).join(', '))}</small>`:''}${ajVivo(a)?`<small>Ajuste ${esc(quandoAj(a))}</small>`:''}<small>Busca ${esc(curto(a.retirada))} · devolve ${esc(curto(a.devolucao))}</small>${ms.map(m=>`<small class="why">${esc(m)}</small>`).join('')}<span class="pl"><span class="pill ${SITC[a.situacao]||''}">${esc(a.situacao||'')}</span>${al.map(x=>`<span class="pill a-${x.c}">${esc(x.t)}</span>`).join('')}${f>0?`<span class="due">falta ${esc(brl(f))}</span>`:''}</span></span></button>`}
 const mnav=(m,act)=>`<div class="mnav"><button data-act="${act}" data-v="-1" aria-label="Mês anterior">‹</button><b>${esc(cap(mesAno(m)))}</b><button data-act="${act}" data-v="1" aria-label="Próximo mês">›</button></div>`;
 function cal(m,marks,sel,act){const y=+m.slice(0,4),mo=+m.slice(5,7),st=new Date(y,mo-1,1).getDay(),nd=new Date(y,mo,0).getDate(),t=hoje();
  let h='<div class="cal">'+['D','S','T','Q','Q','S','S'].map(x=>`<i class="wd">${x}</i>`).join('');for(let i=0;i<st;i++)h+='<i></i>';
@@ -659,7 +660,7 @@ function scInicio(){ctBuscaTodos();const t=hoje(),m=t.slice(0,7),A=S.alugueis,re
  ${INSTALL?`<div class="acts"><button class="btn line" data-act="instalar">${ic('down')} ${matchMedia('(min-width:1024px)').matches?'Instalar o app neste computador':'Instalar o app no celular'}</button></div>`:''}
  ${vazio?`<div class="acts"><p class="empty" style="text-align:left"><b style="color:var(--ink)">Bem-vinda ao app da ${esc(loja())}!</b><br>Primeiro cadastre as peças, com foto. Depois é só tocar em <b>Novo aluguel</b> sempre que uma cliente fechar.</p>${RO?'':`<button class="btn line" data-go="pform">${ic('cam')} Cadastrar a primeira peça</button>`}</div>`:''}
  <div class="kpis"><button class="kpi" data-go="alugueis" data-f="ativos"><b>${ret.length}</b><span>com clientes agora</span></button><button class="kpi" data-go="alugueis" data-f="ativos"><b>${res.length}</b><span>reservas marcadas</span></button><button class="kpi" data-go="alugueis" data-f="receber"><b>${esc(brl(receber))}</b><span>a receber</span></button><button class="kpi${luc<0?' alert':''}" data-go="resumo"><b>${esc(brl(luc))}</b><span>lucro de ${esc(mesNm(m))}</span></button></div></div><div class="ini-b">
- ${aten.length?`<h3 class="sec red">Precisa de atenção (${aten.length})</h3><div class="list">${aten.map(a=>rowA(a)).join('')}</div>`:''}
+ ${aten.length?`<h3 class="sec red">Precisa de atenção (${aten.length})</h3><div class="list">${aten.map(a=>rowA(a,'',1)).join('')}</div>`:''}
  ${antes.length?`<h3 class="sec">Falta resolver antes da busca (${antes.length})</h3><div class="list">${antes.map(a=>rowA(a,[ctVivo()&&semCt(a)?'Falta assinar o contrato':'',escDia(a).length?'Falta escolher '+escTxt(a):''].filter(Boolean).join(' · ')+' · busca '+(a.retirada===t?'hoje':dm(a.retirada)))).join('')}</div>`:''}
  <h3 class="sec">Hoje</h3>${buscam.length||devolvem.length||ajustam.length?`<div class="list">${ajustam.map(a=>rowA(a,(buscam.includes(a)?'Vem ajustar e buscar hoje':'Vem ajustar hoje')+(ajHoraOk(a)?' às '+a.ajusteHora:''))).join('')}${buscam.filter(a=>!ajustam.includes(a)).map(a=>rowA(a,'Vem buscar hoje')).join('')}${devolvem.map(a=>rowA(a,'Devolve hoje')).join('')}</div>`:'<p class="empty">Ninguém vem ajustar, buscar nem devolver hoje.</p>'}
  ${provasHoje().length?`<h3 class="sec">Provas de hoje</h3><div class="list">${provasHoje().map(x=>rowP(x)).join('')}</div>`:''}
