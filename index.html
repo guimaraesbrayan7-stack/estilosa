@@ -301,7 +301,7 @@ down:'<path d="M12 3.5v12M7 11l5 5 5-5M4 20.5h16"/>',
 cam:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/>',
 chev:'<path d="m9 5 7 7-7 7"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>'};
-const VERSAO='2026-12-06.8';
+const VERSAO='2026-12-06.9';
 const VAPID='BFZD-zAJBNQwk7jPhzJTc2gL7AP4dZQNbgBPQKzE41xb6PwK48rJ2iW552ik3WcyPpdtsDkYCvbHXOFGuMYgQSs';
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Marrom','MM','#6b4226'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Damas','DM','linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)'],['15 anos','XV','linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1'],['Sapatos','SP','#5b4636'],['Acessórios','AC','#a58fb0']];
@@ -423,7 +423,8 @@ WhatsApp: {telefone}
 (CPF e endereço estão logo abaixo da assinatura.)
 
 1. OBJETO
-1.1. Locação de: {pecas}.
+1.1. Vestido: {vestido}.
+1.2. Acessórios (opcionais): {acessorios}. A CONTRATANTE pode trocar os acessórios por outros até a retirada, combinando com a CONTRATADA.
 
 2. OBRIGAÇÕES DA CONTRATADA
 2.1. Entregar a(s) peça(s) limpa(s) e em perfeito estado, na data combinada.
@@ -457,9 +458,11 @@ WhatsApp: {telefone}
 8.1. As partes concordam que este contrato seja assinado de forma eletrônica, com a assinatura feita pela CONTRATANTE na tela do aparelho da CONTRATADA, com o mesmo valor da assinatura em papel (Lei 14.063/2020).
 
 {cidade_data}`;
-const CT_CAMPOS=['loja','cliente','telefone','pecas','retirada','uso','devolucao','valor','pago','falta','reposicao','cidade_data'];
+const CT_CAMPOS=['loja','cliente','telefone','vestido','acessorios','pecas','retirada','uso','devolucao','valor','pago','falta','reposicao','cidade_data'];
+function ctItens(a){const x=peca(a.pecaId),L=[{t:(codA(a)+' '+nomeP(a)).trim(),c:(x&&x.categoria)||a.categoria||''},...extrasA(a).map(e=>{const i=exInfo(e);return{t:(i.cod+' '+i.nome).trim(),c:i.cat}})];
+ return{vestido:L.filter(z=>!ACESS.includes(z.c)).map(z=>z.t).join(', ')||'—',acessorios:L.filter(z=>ACESS.includes(z.c)).map(z=>z.t).join(', ')||'nenhum'}}
 function textoContrato(a){const tpl=String(S.config.contrato||'').trim()||CONTRATO_PADRAO,ex=extrasA(a).map(e=>{const i=exInfo(e);return i.cod+' '+i.nome});
- const v={loja:loja(),cliente:a.cliente||'',telefone:a.telefone?telFmt(a.telefone):'',pecas:[codA(a)+' '+nomeP(a),...ex].map(z=>z.trim()).join(', '),retirada:isD(a.retirada)?longo(a.retirada):'—',uso:isD(a.uso)?longo(a.uso):'—',devolucao:isD(a.devolucao)?longo(a.devolucao):'—',valor:brl(a.valor),pago:brl(a.pago),falta:brl(falta(a)),hoje:new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})};
+ const v={loja:loja(),cliente:a.cliente||'',telefone:a.telefone?telFmt(a.telefone):'',pecas:[codA(a)+' '+nomeP(a),...ex].map(z=>z.trim()).join(', '),...ctItens(a),retirada:isD(a.retirada)?longo(a.retirada):'—',uso:isD(a.uso)?longo(a.uso):'—',devolucao:isD(a.devolucao)?longo(a.devolucao):'—',valor:brl(a.valor),pago:brl(a.pago),falta:brl(falta(a)),hoje:new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})};
  const ps=[peca(a.pecaId),...extrasA(a).map(e=>peca(e.pecaId))].filter(Boolean);v.reposicao=ps.length&&ps.every(x=>num(x.venda)>0)?brl(ps.reduce((t,x)=>t+num(x.venda),0)):'valor de mercado da(s) peça(s)';
  const cid=String(S.config.cidade||'').trim()||CIDADE_PADRAO;v.cidade_data=(cid?cid+', ':'')+v.hoje;
  return tpl.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m)}
@@ -712,7 +715,7 @@ function livre(x,D,ign){const c=choques(x.id,D.retirada,D.devolucao,ign);const a
 function vNovo(s,p){const D=p.D,semCheck=D.situacao==='Devolvido'||D.situacao==='Cancelado';
  if(s===1){if(!isD(D.alugadoEm)&&!p.edit)return'Escolha o dia que ela veio alugar.';if(isD(D.ajuste)){if(isD(D.alugadoEm)&&D.ajuste<D.alugadoEm)return'O ajuste não pode ser antes do dia que ela veio alugar.';if(isD(D.retirada)&&D.ajuste>D.retirada)return'O ajuste tem que ser antes do dia de buscar.';if(D.ajusteHora){const o=provaNoHorario(D.ajuste,D.ajusteHora,'',p.id);if(o)return`Esse horário do ajuste já está ocupado (${o.hora} com ${first(o.cliente)}). Escolha outro.`}}
   if(!isD(D.retirada))return'Escolha o dia que a cliente vem buscar.';if(D.retirada<D.alugadoEm&&!p.edit)return'O dia de buscar está antes do dia que ela veio alugar. Confira as datas.';if(!isD(D.devolucao))return'Escolha o dia da devolução.';if(D.devolucao<D.retirada)return'A devolução está antes da retirada. Confira as datas.';if(isD(D.uso)){if(D.uso<D.retirada)return'O dia de usar está antes do dia de buscar. Confira as datas.';if(D.uso>D.devolucao)return'O dia de usar está depois da devolução. Confira as datas.'}}
- if(s===2){const L=(D.pecas||[]).map(id=>peca(id)).filter(Boolean);if(!L.length)return'Toque na foto da peça que ela vai levar.';if(!semCheck){for(const x of L){const l=livre(x,D,p.id);if(l.k==='ocup')return`${x.codigo} já está com ${first(l.a.cliente)} de ${dm(l.a.retirada)} a ${dm(l.a.devolucao)}. Tire essa peça ou mude as datas.`}if(L.some(x=>livre(x,D,p.id).k==='mesmo')&&!D.okMesmo)return'Marque a caixinha confirmando que dá tempo no mesmo dia.'}}
+ if(s===2){const L=(D.pecas||[]).map(id=>peca(id)).filter(Boolean);if(!L.length)return'Toque na foto da peça que ela vai levar.';if(!semCheck&&!L.some(x=>!ACESS.includes(x.categoria)))return'Escolha o vestido que ela vai levar. Bolsa, joia e sapato são opcionais.';if(!semCheck){for(const x of L){const l=livre(x,D,p.id);if(l.k==='ocup')return`${x.codigo} já está com ${first(l.a.cliente)} de ${dm(l.a.retirada)} a ${dm(l.a.devolucao)}. Tire essa peça ou mude as datas.`}if(L.some(x=>livre(x,D,p.id).k==='mesmo')&&!D.okMesmo)return'Marque a caixinha confirmando que dá tempo no mesmo dia.'}}
  if(s===3){if(!String(D.cliente||'').trim())return'Escreva o nome da cliente.';if(D.telefone&&!telOk(D.telefone))return'O WhatsApp precisa ter DDD. Ex.: (27) 99733-3789';const cp=dig(D.cpf),ce=dig(D.cep);if(cp&&cp.length!==11)return'O CPF precisa ter 11 números.';if(ce&&ce.length!==8)return'O CEP precisa ter 8 números.'}
  if(s===4){const v=num(D.valor),g=num(D.pago);if(!(v>0))return'Escreva o valor do aluguel. Ex.: 300';if(g<0)return'O valor pago não pode ser negativo.';if(g>v+.004)return'O valor pago está maior que o valor do aluguel.'}
  return''}
