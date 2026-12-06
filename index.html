@@ -294,7 +294,7 @@ down:'<path d="M12 3.5v12M7 11l5 5 5-5M4 20.5h16"/>',
 cam:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/>',
 chev:'<path d="m9 5 7 7-7 7"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>'};
-const VERSAO='2026-12-05.16';
+const VERSAO='2026-12-05.17';
 const VAPID='BFZD-zAJBNQwk7jPhzJTc2gL7AP4dZQNbgBPQKzE41xb6PwK48rJ2iW552ik3WcyPpdtsDkYCvbHXOFGuMYgQSs';
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Marrom','MM','#6b4226'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Damas','DM','linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)'],['15 anos','XV','linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1'],['Sapatos','SP','#5b4636'],['Acessórios','AC','#a58fb0']];
@@ -543,11 +543,16 @@ function scInicio(){const t=hoje(),m=t.slice(0,7),A=S.alugueis,ret=A.filter(a=>a
  ${RO?'':`<div class="quick"><button class="btn line" data-go="dform">${ic('cash')} Nova despesa</button><button class="btn line" data-go="pform">${ic('cam')} Peça nova</button></div>`}</div></div>`}
 
 /* ---------- ALUGUÉIS ---------- */
-const SEGS=[['provas','Provas'],['ativos','Em andamento'],['atencao','Atenção'],['receber','A receber'],['agenda','Agenda'],['todos','Todos']];
+const SEGS=[['provas','Provas'],['ajustes','Ajustes'],['ativos','Em andamento'],['atencao','Atenção'],['receber','A receber'],['agenda','Agenda'],['todos','Todos']];
 function scAlugueis(p){const f=p.f||'ativos';
- return`<div class="chips">${SEGS.map(([k,t])=>`<button class="chip ${f===k?'on':''}" data-act="seg" data-v="${k}">${t}</button>`).join('')}</div>
+ return`<div class="chips">${SEGS.map(([k,t])=>`<button class="chip ${f===k?'on':''}" data-act="seg" data-v="${k}">${t}${k==='ajustes'&&S.alugueis.some(ajVivo)?` (${S.alugueis.filter(ajVivo).length})`:''}</button>`).join('')}</div>
  ${f==='agenda'?agenda(p):f==='provas'?agendaProvas(p):`<input class="search" type="search" placeholder="Buscar cliente, código ou peça" aria-label="Buscar" data-q value="${esc(p.q||'')}"><div id="lst"></div>`}`}
 function lsAlugueis(p){const f=p.f||'ativos',q=norm(p.q);let L=S.alugueis.slice();
+ if(f==='ajustes'){const ok=a=>!q||norm([a.cliente,codA(a),nomeP(a),dig(a.telefone)].join(' ')).includes(q);
+  const pend=L.filter(a=>ajVivo(a)&&ok(a)).sort((x,y)=>(x.ajuste+(x.ajusteHora||'99')).localeCompare(y.ajuste+(y.ajusteHora||'99'))),feitos=L.filter(a=>isD(a.ajuste)&&a.ajusteFeito&&a.situacao!=='Cancelado'&&ok(a)).sort((x,y)=>String(y.ajuste).localeCompare(String(x.ajuste))).slice(0,30);
+  if(!pend.length&&!feitos.length)return`<p class="empty">${q?'Nada encontrado com essa busca.':'Nenhum ajuste marcado. O ajuste é marcado no Novo aluguel, no passo das datas.'}</p>`;
+  let h='',d0='';for(const a of pend){if(a.ajuste!==d0){d0=a.ajuste;h+=`<h4 class="day">${esc(cap(longo(a.ajuste)))}${a.ajuste===hoje()?' (hoje)':a.ajuste<hoje()?' (já passou)':''}</h4>`}h+=rowA(a,'Ajuste'+(ajHoraOk(a)?' às '+a.ajusteHora:''))}
+  return`${pend.length?`<h3 class="sec" style="margin-top:6px">Ajustes marcados (${pend.length})</h3><div class="list">${h}</div>`:'<p class="empty">Nenhum ajuste pendente.</p>'}${feitos.length?`<h3 class="sec">Ajustes feitos</h3><div class="list">${feitos.map(a=>rowA(a,'Ajuste feito em '+cap(curto(a.ajuste)))).join('')}</div>`:''}`}
  if(f==='ativos')L=L.filter(a=>a.situacao==='Reservado'||a.situacao==='Retirado').sort(byNext);
  else if(f==='atencao')L=L.filter(serio).sort(byNext);
  else if(f==='receber')L=L.filter(a=>falta(a)>0).sort((x,y)=>String(x.retirada).localeCompare(String(y.retirada)));
