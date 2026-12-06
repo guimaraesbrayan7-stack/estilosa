@@ -301,7 +301,7 @@ down:'<path d="M12 3.5v12M7 11l5 5 5-5M4 20.5h16"/>',
 cam:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/>',
 chev:'<path d="m9 5 7 7-7 7"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>'};
-const VERSAO='2026-12-06.11';
+const VERSAO='2026-12-06.12';
 const VAPID='BFZD-zAJBNQwk7jPhzJTc2gL7AP4dZQNbgBPQKzE41xb6PwK48rJ2iW552ik3WcyPpdtsDkYCvbHXOFGuMYgQSs';
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Marrom','MM','#6b4226'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Damas','DM','linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)'],['15 anos','XV','linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1'],['Sapatos','SP','#5b4636'],['Acessórios','AC','#a58fb0']];
@@ -391,6 +391,7 @@ function stP(p){const as=S.alugueis.filter(a=>usaPeca(a,p.id)),t=hoje();
 function fat(m){let f=0,n=0;for(const a of S.alugueis){if(!isD(a.retirada)||a.retirada.slice(0,7)!==m)continue;if(a.situacao==='Cancelado')f+=num(a.pago);else{f+=num(a.valor);n++}}return{f:r2(f),n}}
 const desp=m=>r2(S.despesas.filter(x=>String(x.data||'').slice(0,7)===m).reduce((s,x)=>s+num(x.valor),0));
 function clientes(){const M=new Map();for(const a of S.alugueis.slice().sort((x,y)=>String(x.retirada||'').localeCompare(String(y.retirada||'')))){const k=dig(a.telefone)?'t'+wnum(a.telefone):'n'+norm(a.cliente);if(k==='n')continue;let c=M.get(k);if(!c){c={k,nome:'',tel:'',as:[]};M.set(k,c)}c.nome=a.cliente||c.nome;c.tel=a.telefone||c.tel;c.as.push(a)}return[...M.values()]}
+const codOk=(cd,c)=>!!c&&new RegExp('^'+cat(c)[1]+'\\d+$').test(String(cd||'').trim().toUpperCase());
 function proxCodSem(c,ign){const pre=cat(c)[1];let mx=0;for(const p of S.pecas){if(p.id===ign)continue;const m=String(p.codigo||'').trim().toUpperCase().match(new RegExp('^'+pre+'(\\d+)$'));if(m)mx=Math.max(mx,+m[1])}return pre+pad(mx+1)}
 function proxCod(c){const pre=cat(c)[1];let mx=0;for(const p of S.pecas){const m=String(p.codigo||'').trim().toUpperCase().match(new RegExp('^'+pre+'(\\d+)$'));if(m)mx=Math.max(mx,+m[1])}return pre+pad(mx+1)}
 
@@ -786,8 +787,16 @@ function scPecas(p){const c=p.c||'',n=k=>S.pecas.filter(x=>naCat(x,k)).length,fl
  return`${RO?'':`<div class="two" style="margin-bottom:14px"><button class="btn line" data-go="pform" data-cat="${esc(rc)}">${ic('plus')} Uma peça</button><button class="btn line" data-go="lote" data-cat="${esc(rc)}">${ic('cam')} Várias fotos</button></div>`}
  ${fl&&!RO?`<div class="warn" style="display:flex;gap:12px;align-items:center;justify-content:space-between"><span>${fl} peça(s) para completar (cor ou nome)</span><button class="btn gold" style="width:auto;min-height:46px;font-size:16px" data-act="completar">Completar</button></div>`:''}
  <div class="chips">${[...(fl?[['__falta','Falta completar',fl]]:[]),['','Todas',S.pecas.length],...CORES.map(z=>[z[0],z[0],n(z[0])]),...TAGS.map(t=>[t,t,n(t)])].map(([k,t,q])=>`<button class="chip ${c===k?'on':''}" data-act="pcat" data-v="${esc(k)}">${k?`<i class="sw" style="--sw:${cat(k)[2]}"></i>`:''}${esc(t)} <small>${q}</small></button>`).join('')}</div>
- <input class="search" type="search" placeholder="Buscar código ou nome" aria-label="Buscar peça" data-q value="${esc(p.q||'')}"><div id="lst"></div>`}
-function lsPecas(p){const c=p.c||'',q=norm(p.q);const L=S.pecas.filter(x=>(!c||(c==='__falta'?incompleta(x):naCat(x,c)))&&(!q||buscaP(x).includes(q))).sort((a,b)=>String(a.codigo).localeCompare(String(b.codigo),'pt',{numeric:true}));
+ <input class="search" type="search" placeholder="Buscar código ou nome" aria-label="Buscar peça" data-q value="${esc(p.q||'')}">
+ <p class="hint" style="margin:12px 0 6px">Ordenar por</p><div class="chips">${ORDP.map(([k,t])=>`<button class="chip ${ordP()===k?'on':''}" data-act="pord" data-v="${k}">${t}</button>`).join('')}</div><div id="lst"></div>`}
+const ORDP=[['cod','Código'],['nome','Nome'],['alug','Mais alugadas'],['novas','Mais novas'],['valor','Maior valor']],ordP=()=>{const o=pega('estilosa.ordPecas');return ORDP.some(z=>z[0]===o)?o:'cod'};
+function ordenaP(L){const o=ordP(),cod=(a,b)=>String(a.codigo).localeCompare(String(b.codigo),'pt',{numeric:true});
+ if(o==='nome')return L.sort((a,b)=>String(a.nome||'').localeCompare(String(b.nome||''),'pt',{sensitivity:'base'})||cod(a,b));
+ if(o==='alug'){const n={};for(const a of S.alugueis)if(a.situacao!=='Cancelado')for(const x of L)if(usaPeca(a,x.id))n[x.id]=(n[x.id]||0)+1;return L.sort((a,b)=>(n[b.id]||0)-(n[a.id]||0)||cod(a,b))}
+ if(o==='novas')return L.sort((a,b)=>String(b.criadoEm||'').localeCompare(String(a.criadoEm||''))||cod(b,a));
+ if(o==='valor')return L.sort((a,b)=>num(b.valor)-num(a.valor)||cod(a,b));
+ return L.sort(cod)}
+function lsPecas(p){const c=p.c||'',q=norm(p.q);const L=S.pecas.filter(x=>(!c||(c==='__falta'?incompleta(x):naCat(x,c)))&&(!q||buscaP(x).includes(q)));ordenaP(L);
  if(!L.length)return`<p class="empty">${q?'Nenhuma peça com essa busca.':c==='__falta'?'Todas as peças estão completas.':c?'Nenhuma peça em '+esc(c)+' ainda.':'Nenhuma peça cadastrada ainda.'}</p>`;
  return`<div class="grid">${L.map(x=>{const s=incompleta(x)?{c:'a-amb',t:'Falta completar'}:stP(x);return`<button class="pc" ${incompleta(x)&&!RO?`data-go="pform" data-fila="1"`:'data-go="peca"'} data-id="${esc(x.id)}">${ph(x,'pf')}<span class="pcb"><b class="cod">${esc(x.codigo)}</b><span class="nm">${esc(x.nome||'')}</span><small>${esc([x.tamanho,precoP(x.valor)].filter(Boolean).join(' · '))}</small><span class="pill ${s.c}">${esc(s.t)}</span></span></button>`}).join('')}</div>`}
 function scPeca(p){const x=peca(p.id);if(!x)return gone('Essa peça não existe mais.');
@@ -803,14 +812,14 @@ function scPeca(p){const x=peca(p.id);if(!x)return gone('Essa peça não existe 
  <h3 class="sec">Próximas saídas</h3>${prox.length?`<div class="list">${prox.map(a=>rowA(a)).join('')}</div>`:'<p class="empty">Nenhuma reserva para essa peça.</p>'}
  ${hist.length?`<h3 class="sec">Histórico</h3><div class="list">${hist.slice(0,40).map(a=>rowA(a)).join('')}</div>`:''}
  ${RO?'':`<h3 class="sec">Mais opções</h3><div class="acts"><button class="btn line" data-go="pform" data-id="${esc(x.id)}">Editar peça ou trocar foto</button><button class="btn dline" data-act="delPeca" data-id="${esc(x.id)}">Apagar peça</button></div>`}</div></div>`}
-function scPForm(p){if(!p.init){p.init=1;const x=p.id&&peca(p.id);if(x){p.edit=1;const nova=incompleta(x)||ehTag(x.categoria);p.semCor=nova;p.D={tags:tagsP(x),categoria:ehTag(x.categoria)?'':(x.categoria||''),codigo:x.codigo||'',nome:x.nome||'',tamanho:x.tamanho||'',valor:fmtN(x.valor),custo:fmtN(x.custo),venda:fmtN(x.venda),obs:x.obs||'',foto:x.foto||'',ct:nova?0:1}}
+function scPForm(p){if(!p.init){p.init=1;const x=p.id&&peca(p.id);if(x){p.edit=1;const nova=incompleta(x)||ehTag(x.categoria);p.semCor=nova;p.D={tags:tagsP(x),categoria:ehTag(x.categoria)?'':(x.categoria||''),codigo:x.codigo||'',nome:x.nome||'',tamanho:x.tamanho||'',valor:fmtN(x.valor),custo:fmtN(x.custo),venda:fmtN(x.venda),obs:x.obs||'',foto:x.foto||'',ct:0};if(p.D.categoria&&!codOk(p.D.codigo,p.D.categoria))p.D.codigo=proxCodSem(p.D.categoria,x.id)}
   else{const c=p.cat&&CORES.some(z=>z[0]===p.cat)?p.cat:'';p.D={tags:ehTag(p.cat)?[p.cat]:[],categoria:c,codigo:c?proxCod(c):'',nome:'',tamanho:'',valor:'',custo:'',venda:'',obs:'',foto:''}}}
  const D=p.D,pv=D.preview||(fotoOk(D.foto)?'1':''),bo=D.categoria==='Bolsas';
  const foto=`<div class="phf${p.fila?' mini':''}">${pv?(D.preview?`<img src="${esc(D.preview)}" alt="Foto da peça">`:imgF(D.foto,'Foto da peça')):`<div class="phe">${ic('cam')}<span>Sem foto ainda</span></div>`}</div>`;
  const fbt=AS?`<label class="btn line filebtn">${ic('cam')} ${pv?'Trocar a foto':'Tirar ou escolher foto'}<input type="file" accept="image/*" data-photo aria-label="Foto da peça"></label>${pv?'<button class="txtbtn" data-act="rmFoto">Tirar a foto</button>':''}`:'';
  const marc=bo||D.categoria==='Jóias'?'':`<div class="f"><span>Também é (opcional)</span><div class="chips wrap">${TAGS.map(t=>`<button class="chip ${D.tags.includes(t)?'on':''}" data-act="tagT" data-v="${esc(t)}" aria-pressed="${D.tags.includes(t)}"><i class="sw" style="--sw:${cat(t)[2]}"></i>${esc(t)}</button>`).join('')}</div><p class="hint">Pode marcar junto com a cor. Ex.: verde e plus size.</p></div>`;
  const cor=`<div class="f"><span>Cor ou tipo</span><div class="chips wrap">${CORES.map(c=>`<button class="chip ${D.categoria===c[0]?'on':''}" data-act="sk" data-k2="categoria" data-v="${esc(c[0])}"><i class="sw" style="--sw:${c[2]}"></i>${esc(c[0])}</button>`).join('')}</div></div>`;
- const cod=`<label class="f"><span>Código</span><input data-k="codigo" value="${val(D,'codigo')}" autocapitalize="characters" autocomplete="off" placeholder="Ex.: VD01"></label><p class="hint">Muda sozinho quando você troca a cor. Pode trocar se quiser.</p>`;
+ const cod=`<label class="f"><span>Código</span><input data-k="codigo" value="${val(D,'codigo')}" readonly placeholder="Escolha a cor primeiro"></label><p class="hint">O código é automático: o app escolhe o próximo número da cor.</p>`;
  const nome=`<label class="f"><span>Nome ou descrição</span><input data-k="nome" value="${val(D,'nome')}" placeholder="Ex.: Longo verde com brilho" enterkeyhint="next"></label>
  <label class="f"><span>${bo?'Cor da bolsa':D.categoria==='Sapatos'?'Número':'Tamanho'}</span><input data-k="tamanho" value="${val(D,'tamanho')}" placeholder="${bo?'Ex.: Dourada':D.categoria==='Sapatos'?'Ex.: 36':'Ex.: M ou 40-42'}" enterkeyhint="next"></label>
  <label class="f"><span>Valor do aluguel (opcional)</span><input inputmode="decimal" data-k="valor" value="${val(D,'valor')}" placeholder="Deixe vazio se combina na hora"></label>`;
@@ -1120,6 +1129,7 @@ const ACT={
  rm:b=>{const p=P();p.m=mAdd(p.m||hoje().slice(0,7),+b.dataset.v);render(true)},
  dm:b=>{const p=P();p.m=mAdd(p.m||hoje().slice(0,7),+b.dataset.v);render(true)},
  pcat:b=>{P().c=b.dataset.v;render(true)},
+ pord:b=>{guarda('estilosa.ordPecas',b.dataset.v);render(true)},
  wcat:b=>{P().c=b.dataset.v;lst();document.querySelectorAll('[data-act="wcat"]').forEach(z=>z.classList.toggle('on',z===b))},
  wzn:()=>{const p=P();if(p.saving)return;if(p.step===5)return salvarA(p);const e=vNovo(p.step,p);p.err=e;if(e){render(true);scrollErr();return}p.step=(p.edit||p.ret5)?5:p.step+1;p.err='';render(true);scrollTo(0,0)},
  wzb:()=>{const p=P();if(p.step>1){p.step--;p.err='';render(true);scrollTo(0,0)}},
@@ -1129,7 +1139,7 @@ const ACT={
   else{const l=livre(x,D,p.id),semCheck=D.situacao==='Devolvido'||D.situacao==='Cancelado';if(l.k==='ocup'&&!semCheck){toast(`Ocupada: ${first(l.a.cliente)} de ${dm(l.a.retirada)} a ${dm(l.a.devolucao)}`);return}D.pecas=[...D.pecas,x.id]}
   D.pecaId=principal(D);const soma=r2(D.pecas.reduce((t,id)=>t+num((peca(id)||{}).valor),0));if(!D.valor||num(D.valor)===num(D.vAuto))D.valor=soma>0?fmtN(soma):'';D.vAuto=soma;D.okMesmo=false;p.dirty=1;p.err='';render(true)},
  sk:b=>{const p=P(),k=b.dataset.k2,antes=p.D[k];p.D[k]=b.dataset.v;p.dirty=1;if(k==='categoria'&&cur().n==='pform'&&antes!==b.dataset.v){const o=p.id&&peca(p.id),v=b.dataset.v,cd=String(p.D.codigo||'').trim().toUpperCase(),pa=cat(antes)[1];
-  if(!p.D.ct||!cd||new RegExp('^'+pa+'\\d+$').test(cd)||/^NOVA\d+$/.test(cd))p.D.codigo=o&&o.categoria===v&&o.codigo?o.codigo:proxCodSem(v,p.id)}render(true)},
+  p.D.codigo=o&&o.categoria===v&&codOk(o.codigo,v)?o.codigo:proxCodSem(v,p.id)}render(true)},
  sugc:b=>{const p=P();p.D.cliente=b.dataset.n;p.D.telefone=telFmt(b.dataset.t);const u=ultDados(b.dataset.n,b.dataset.t);if(u){if(!dig(p.D.cpf))p.D.cpf=fmtCpf(u.cpf||'');if(!dig(p.D.cep))p.D.cep=fmtCep(u.cep||'');for(const k of['endereco','bairro','cidade'])if(!String(p.D[k]||'').trim())p.D[k]=u[k]||''}p.dirty=1;render(true)},
  novoCli:b=>{const c=clientes().find(z=>z.k===b.dataset.k);go('novo',{});const p=P();initNovo(p);if(c){p.D.cliente=c.nome;p.D.telefone=telFmt(c.tel)}render(true)},
  buscou:async()=>{const a=curA();if(!a)return;const f=falta(a),prev=strip(a);let campos={situacao:'Retirado'};
@@ -1144,7 +1154,7 @@ const ACT={
  pagar:async()=>{const a=curA();if(!a)return;const r=await pagSheet(a,falta(a));if(!r)return;await mudar(a,{pago:r2(num(a.pago)+r.v),pagamento:r.forma,pagamentos:[...(a.pagamentos||[]),{data:hoje(),valor:r.v,forma:r.forma}].slice(-60)},`Recebido ${brl(r.v)}`)},
  delA:async()=>{const a=curA();if(!a)return;if(!(await ask({t:'Apagar este aluguel?',txt:'Ele some das listas e do resumo. Se a cliente só desistiu, use "Cliente desistiu".',ok:'Apagar',no:'Não',danger:1})))return;const prev=strip(a);if(await del('alugueis',a.id)){back();toast('Aluguel apagado',async()=>{if(await put('alugueis',a.id,prev))toast('Aluguel de volta')})}},
  rmFoto:()=>{const p=P();if(p.D.preview)URL.revokeObjectURL(p.D.preview);p.D.preview='';p.D.file=null;p.dupF=[];p.D.fh=null;p.D.foto='';p.dirty=1;render(true)},
- savePeca:async()=>{const p=P(),D=p.D;if(p.saving)return;const cod=String(D.codigo||'').trim().toUpperCase();let e='';
+ savePeca:async()=>{const p=P(),D=p.D;if(p.saving)return;if(D.categoria&&!codOk(D.codigo,D.categoria))D.codigo=proxCodSem(D.categoria,p.id);const cod=String(D.codigo||'').trim().toUpperCase();let e='';
   if(!D.categoria)e='Escolha a cor ou tipo da peça.';else if(!cod)e='Escreva o código. Ex.: VD01';else if(!/^[A-Z0-9._-]{1,20}$/.test(cod))e='Use só letras e números no código. Ex.: VD01';else if(S.pecas.some(x=>x.id!==p.id&&String(x.codigo||'').trim().toUpperCase()===cod))e=`O código ${cod} já existe. Use outro.`;else if(!String(D.nome||'').trim())e='Escreva o nome ou uma descrição da peça.';else if(num(D.valor)<0)e='O valor não pode ser negativo.';
   if(e){p.err=e;render(true);scrollErr();return}if(RO){toast('Sua conta só pode ver.');return}
   if(!p.dupOk&&!p.fila){const fr=D.file&&D.fh?fotoRepetida(D.fh,p.id):[],nr=p.edit?[]:nomeRepetido(D,p.id),L=[...new Set([...fr,...nr])];
