@@ -276,6 +276,12 @@ body.isform #toast{bottom:104px}
 }
 @media(min-width:1500px){:root{--side:270px}main{max-width:1320px}.top{padding-inline:max(32px,calc((100% - 1320px)/2 + 32px))}.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 
+.ctdoc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;white-space:pre-wrap;word-wrap:break-word;font-size:15.5px;line-height:1.5}
+.ctpad{position:relative;background:#fff;border-radius:14px;height:190px;touch-action:none;overflow:hidden}.ctpad canvas{width:100%;height:100%;display:block;touch-action:none}.ctpad small{position:absolute;left:12px;bottom:8px;color:#999;pointer-events:none}
+.ctok{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-weight:700}.ctok input{width:24px;height:24px;flex:none}
+.ctass{background:#fff;border-radius:12px;padding:8px;margin-top:10px}.ctass img{max-width:100%;height:auto;display:block}
+.ctlimpa{background:none;border:0;color:var(--mut);text-decoration:underline;padding:6px 0;font:inherit;font-weight:600}
+@media print{body{background:#fff!important;color:#000!important}.top,.nav,.noprint,#toast,#upd{display:none!important}.ctdoc{background:#fff;border:0;color:#000;padding:0}.ok{background:#fff;color:#000}}
 </style>
 <script>
 {
@@ -294,7 +300,7 @@ down:'<path d="M12 3.5v12M7 11l5 5 5-5M4 20.5h16"/>',
 cam:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/>',
 chev:'<path d="m9 5 7 7-7 7"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>'};
-const VERSAO='2026-12-05.17';
+const VERSAO='2026-12-06.1';
 const VAPID='BFZD-zAJBNQwk7jPhzJTc2gL7AP4dZQNbgBPQKzE41xb6PwK48rJ2iW552ik3WcyPpdtsDkYCvbHXOFGuMYgQSs';
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Marrom','MM','#6b4226'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Damas','DM','linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)'],['15 anos','XV','linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1'],['Sapatos','SP','#5b4636'],['Acessórios','AC','#a58fb0']];
@@ -403,6 +409,84 @@ function msg(a,tipo){const nm=first(a.cliente),L=loja(),[da0,w0]=artigo(a),it0=i
  case'atraso':return`Oi, ${nm}! Aqui é da ${L}. A devolução ${(da+' '+it).trim()} era no dia ${dm(a.devolucao)}. Consegue trazer hoje? Obrigada!`;
  case'cobrar':return`Oi, ${nm}! Aqui é da ${L}. Ficou faltando ${brl(f)} do aluguel ${(da+' '+it).trim()}. Pode acertar pelo Pix?${pix?' Chave: '+pix+'.':''} Obrigada!`;
  default:return`Oi, ${nm}! Obrigada por alugar com a ${L}. Volte sempre!`}}
+
+
+/* ---------- contrato: a cliente assina com o dedo, aqui no celular ---------- */
+const CIDADE_PADRAO='Cariacica';
+const CONTRATO_PADRAO=`CONTRATO DE PRESTAÇÃO DE SERVIÇO DE LOCAÇÃO DE VESTIDO PARA FESTA
+
+Pelo presente instrumento particular, de um lado {loja}, doravante denominada CONTRATADA, e de outro lado a pessoa identificada abaixo, doravante denominada CONTRATANTE, têm entre si justas e acertadas as cláusulas e condições a seguir.
+
+CONTRATANTE: {cliente}
+WhatsApp: {telefone}
+(CPF, RG, data de nascimento e endereço estão logo abaixo da assinatura.)
+
+1. OBJETO
+1.1. Locação de: {pecas}.
+
+2. OBRIGAÇÕES DA CONTRATADA
+2.1. Entregar a(s) peça(s) limpa(s) e em perfeito estado, na data combinada.
+2.2. Se a CONTRATADA não cumprir os prazos deste contrato, devolverá os valores pagos pela CONTRATANTE e pagará indenização igual ao valor do aluguel.
+
+3. OBRIGAÇÕES DA CONTRATANTE
+3.1. Comparecer pessoalmente na retirada, para conferir a(s) peça(s) e fazer a última prova. Não serão aceitas reclamações depois da retirada.
+3.2. Devolver a(s) peça(s) até a data combinada. Cada dia de atraso gera multa de 50% (cinquenta por cento) do valor do aluguel.
+3.3. Devolver a(s) peça(s) em perfeito estado de uso e conservação. Danos (manchas que não saem, rasgos, queimaduras, partes faltando) serão avaliados no ato da devolução e cobrados pelo valor do conserto.
+3.4. Não lavar, passar, cortar, tingir nem ajustar a(s) peça(s) por conta própria. A lavagem é feita pela CONTRATADA.
+3.5. Em caso de perda total ou de dano sem conserto, indenizar a CONTRATADA pelo valor de venda da(s) peça(s): {reposicao}.
+
+4. PRAZOS
+4.1. Retirada: {retirada}.
+4.2. Dia de uso (festa): {uso}.
+4.3. Devolução até: {devolucao}.
+
+5. PREÇO E PAGAMENTO
+5.1. Valor do aluguel: {valor}.
+5.2. Já pago: {pago}. Falta pagar: {falta}, até o dia da retirada.
+
+6. DESISTÊNCIA, TROCA DE DATA E MULTA
+6.1. Se a CONTRATANTE desistir depois de fechar o contrato, o valor já pago não será devolvido.
+6.2. Para trocar a data do evento, a CONTRATANTE deve avisar com antecedência. A troca depende de a peça estar livre na nova data. Se não estiver, a CONTRATANTE pode escolher outra peça para manter o contrato.
+6.3. Quem descumprir qualquer outra cláusula deste contrato pagará à outra parte multa de 50% (cinquenta por cento) do valor do aluguel, sem prejuízo de perdas e danos.
+
+7. DADOS PESSOAIS
+7.1. Os dados da CONTRATANTE são usados só para este contrato, para contato sobre o aluguel e para cobrança, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).
+
+8. ASSINATURA ELETRÔNICA
+8.1. As partes concordam que este contrato seja assinado de forma eletrônica, com a assinatura feita pela CONTRATANTE na tela do aparelho da CONTRATADA, com o mesmo valor da assinatura em papel (Lei 14.063/2020).
+
+{cidade_data}`;
+const CT_CAMPOS=['loja','cliente','telefone','pecas','retirada','uso','devolucao','valor','pago','falta','reposicao','cidade_data'];
+function textoContrato(a){const tpl=String(S.config.contrato||'').trim()||CONTRATO_PADRAO,ex=extrasA(a).map(e=>{const i=exInfo(e);return i.cod+' '+i.nome});
+ const v={loja:loja(),cliente:a.cliente||'',telefone:a.telefone?telFmt(a.telefone):'',pecas:[codA(a)+' '+nomeP(a),...ex].map(z=>z.trim()).join(', '),retirada:isD(a.retirada)?longo(a.retirada):'—',uso:isD(a.uso)?longo(a.uso):'—',devolucao:isD(a.devolucao)?longo(a.devolucao):'—',valor:brl(a.valor),pago:brl(a.pago),falta:brl(falta(a)),hoje:new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})};
+ const ps=[peca(a.pecaId),...extrasA(a).map(e=>peca(e.pecaId))].filter(Boolean);v.reposicao=ps.length&&ps.every(x=>num(x.venda)>0)?brl(ps.reduce((t,x)=>t+num(x.venda),0)):'valor de mercado da(s) peça(s)';
+ const cid=String(S.config.cidade||'').trim()||CIDADE_PADRAO;v.cidade_data=(cid?cid+', ':'')+v.hoje;
+ return tpl.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m)}
+const fmtCpf=v=>{const d=dig(v);return d.length===11?d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):d};
+const quandoCt=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function blocoContrato(a){if(a.situacao==='Cancelado')return'';const c=a.contrato;
+ if(c&&c.assinadoEm)return`<h3 class="sec">Contrato</h3><p class="ok">${ic('check')} Assinado por ${esc(c.nome||'')} em ${esc(quandoCt(c.assinadoEm))}</p><div class="acts"><button class="btn line" data-go="contrato" data-id="${esc(a.id)}">Ver o contrato assinado</button></div>`;
+ return RO?'':`<h3 class="sec">Contrato</h3><div class="acts"><button class="btn line" data-go="contratoAss" data-id="${esc(a.id)}">${ic('check')} Cliente assinar o contrato aqui no celular</button></div>`}
+function scContrato(p){const a=S.alugueis.find(x=>x.id===p.id);if(!a||!a.contrato)return gone('Esse contrato não existe mais.');const c=a.contrato,d=c.dados||{};
+ const L=[['CPF',fmtCpf(c.cpf)],['RG',d.rg],['Nascimento',d.nasc],['Endereço',d.end],['Bairro',d.bai],['Cidade',d.cid],['CEP',d.cep]].filter(z=>z[1]);
+ return`<div class="ctdoc">${esc(c.texto)}</div><p class="ok">${ic('check')} Assinado por ${esc(c.nome||'')} em ${esc(quandoCt(c.assinadoEm))}</p>
+ ${fotoOk(c.assinatura)?`<div class="ctass">${imgF(c.assinatura,'Assinatura')}</div>`:''}
+ ${L.length?`<div class="ctdoc" style="margin-top:12px">${L.map(z=>`<b>${z[0]}:</b> ${esc(z[1])}`).join('\n')}</div>`:''}
+ <div class="acts noprint"><button class="btn line" data-act="imprimir">${ic('down')} Salvar em PDF ou imprimir</button></div>`}
+function scContratoAss(p){const a=S.alugueis.find(x=>x.id===p.id);if(!a)return gone('Esse aluguel não existe mais.');
+ if(!p.init){p.init=1;p.texto=textoContrato(a);p.D={nm:a.cliente||'',cpf:'',rg:'',nasc:'',end:'',bai:'',cid:'',cep:''}}const D=p.D,F=(k,lb,extra='')=>`<label class="f"><span>${lb}</span><input data-k="${k}" value="${val(D,k)}" ${extra}></label>`;
+ return`<p class="hint">Entregue o celular para a cliente: ela lê, preenche e assina com o dedo.</p><div class="ctdoc">${esc(p.texto)}</div>
+ ${F('nm','Nome completo da cliente','autocomplete="off"')}${F('cpf','CPF','inputmode="numeric" maxlength="14" autocomplete="off"')}${F('rg','RG (opcional)','maxlength="20" autocomplete="off"')}${F('nasc','Data de nascimento','inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10"')}
+ ${F('end','Endereço (rua e número)','maxlength="120"')}${F('bai','Bairro','maxlength="60"')}${F('cid','Cidade e estado','maxlength="60" placeholder="Ex.: Cariacica - ES"')}${F('cep','CEP','inputmode="numeric" maxlength="9"')}
+ <div class="f"><span>Assinatura da cliente (com o dedo)</span><div class="ctpad"><canvas id="cvass"></canvas><small>assine dentro do quadro</small></div><button type="button" class="ctlimpa" data-act="limpaAss">Limpar assinatura</button></div>
+ <label class="ctok"><input type="checkbox" id="ctok"> A cliente leu o contrato e concorda com tudo o que está escrito.</label>
+ <div id="cterr"></div><div class="bar"><div><button class="btn gold" data-act="assinarCt">Salvar contrato assinado</button></div></div>`}
+const CTPAD={des:false,ult:null};
+function ctCanvas(){const cv=document.getElementById('cvass');if(!cv)return null;const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;
+ if(cv.width!==Math.round(r.width*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cv.dataset.tem='';const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.fillStyle='#fff';x.fillRect(0,0,r.width,r.height);x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111'}return cv}
+document.addEventListener('pointerdown',e=>{if(e.target.id!=='cvass')return;const cv=ctCanvas(),r=cv.getBoundingClientRect();CTPAD.des=true;CTPAD.ult=[e.clientX-r.left,e.clientY-r.top];try{cv.setPointerCapture(e.pointerId)}catch(er){}e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!CTPAD.des||e.target.id!=='cvass')return;const cv=e.target,r=cv.getBoundingClientRect(),q=[e.clientX-r.left,e.clientY-r.top],x=cv.getContext('2d');x.beginPath();x.moveTo(CTPAD.ult[0],CTPAD.ult[1]);x.lineTo(q[0],q[1]);x.stroke();CTPAD.ult=q;cv.dataset.tem='1';e.preventDefault()});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{CTPAD.des=false}));
 
 /* ---------- navegação ---------- */
 const TOP=['inicio','alugueis','pecas','resumo','mais'];
@@ -586,6 +670,7 @@ function scAluguel(p){const a=S.alugueis.find(x=>x.id===p.id);if(!a)return gone(
  <h3 class="sec">Valores</h3><div class="kv"><div><span>Valor do aluguel</span><b>${esc(brl(a.valor))}</b></div><div><span>Já pagou</span><b>${esc(brl(a.pago))}</b></div>${s==='Cancelado'?`<div><span>Desistiu: o sinal fica com a loja</span><b>${esc(brl(a.pago))}</b></div>`:`<div class="hl"><span>Falta pagar</span><b>${esc(brl(f))}</b></div>`}${a.pagamento?`<div><span>Forma de pagamento</span><b>${esc(a.pagamento)}</b></div>`:''}</div>
  ${hist.length?`<h3 class="sec">Pagamentos recebidos</h3><div class="kv">${hist.map(z=>`<div><span>${esc(dm(z.data))}${z.forma?' · '+esc(z.forma):''}</span><b>${esc(brl(z.valor))}</b></div>`).join('')}</div>`:''}
  ${a.obs?`<h3 class="sec">Observações</h3><p class="obs">${esc(a.obs)}</p>`:''}
+ ${blocoContrato(a)}
  ${RO?'':`<h3 class="sec">Mais opções</h3><div class="acts"><button class="btn line" data-go="novo" data-id="${esc(a.id)}">Editar este aluguel</button>${s==='Reservado'?`<button class="btn dline" data-act="desistiu">Cliente desistiu</button>`:''}${s==='Cancelado'?`<button class="btn line" data-act="reativar">Voltar a ser reserva</button>`:''}${s==='Devolvido'?`<button class="btn line" data-act="desfazDev">Ainda não devolveu (desfazer)</button>`:''}<button class="btn dline" data-act="delA">Apagar este aluguel</button></div>`}`}
 
 /* ---------- NOVO / EDITAR ALUGUEL ---------- */
@@ -672,8 +757,8 @@ function scPeca(p){const x=peca(p.id);if(!x)return gone('Essa peça não existe 
  <h3 class="sec">Próximas saídas</h3>${prox.length?`<div class="list">${prox.map(a=>rowA(a)).join('')}</div>`:'<p class="empty">Nenhuma reserva para essa peça.</p>'}
  ${hist.length?`<h3 class="sec">Histórico</h3><div class="list">${hist.slice(0,40).map(a=>rowA(a)).join('')}</div>`:''}
  ${RO?'':`<h3 class="sec">Mais opções</h3><div class="acts"><button class="btn line" data-go="pform" data-id="${esc(x.id)}">Editar peça ou trocar foto</button><button class="btn dline" data-act="delPeca" data-id="${esc(x.id)}">Apagar peça</button></div>`}</div></div>`}
-function scPForm(p){if(!p.init){p.init=1;const x=p.id&&peca(p.id);if(x){p.edit=1;const nova=incompleta(x)||ehTag(x.categoria);p.semCor=nova;p.D={tags:tagsP(x),categoria:ehTag(x.categoria)?'':(x.categoria||''),codigo:x.codigo||'',nome:x.nome||'',tamanho:x.tamanho||'',valor:fmtN(x.valor),custo:fmtN(x.custo),obs:x.obs||'',foto:x.foto||'',ct:nova?0:1}}
-  else{const c=p.cat&&CORES.some(z=>z[0]===p.cat)?p.cat:'';p.D={tags:ehTag(p.cat)?[p.cat]:[],categoria:c,codigo:c?proxCod(c):'',nome:'',tamanho:'',valor:'',custo:'',obs:'',foto:''}}}
+function scPForm(p){if(!p.init){p.init=1;const x=p.id&&peca(p.id);if(x){p.edit=1;const nova=incompleta(x)||ehTag(x.categoria);p.semCor=nova;p.D={tags:tagsP(x),categoria:ehTag(x.categoria)?'':(x.categoria||''),codigo:x.codigo||'',nome:x.nome||'',tamanho:x.tamanho||'',valor:fmtN(x.valor),custo:fmtN(x.custo),venda:fmtN(x.venda),obs:x.obs||'',foto:x.foto||'',ct:nova?0:1}}
+  else{const c=p.cat&&CORES.some(z=>z[0]===p.cat)?p.cat:'';p.D={tags:ehTag(p.cat)?[p.cat]:[],categoria:c,codigo:c?proxCod(c):'',nome:'',tamanho:'',valor:'',custo:'',venda:'',obs:'',foto:''}}}
  const D=p.D,pv=D.preview||(fotoOk(D.foto)?'1':''),bo=D.categoria==='Bolsas';
  const foto=`<div class="phf${p.fila?' mini':''}">${pv?(D.preview?`<img src="${esc(D.preview)}" alt="Foto da peça">`:imgF(D.foto,'Foto da peça')):`<div class="phe">${ic('cam')}<span>Sem foto ainda</span></div>`}</div>`;
  const fbt=AS?`<label class="btn line filebtn">${ic('cam')} ${pv?'Trocar a foto':'Tirar ou escolher foto'}<input type="file" accept="image/*" data-photo aria-label="Foto da peça"></label>${pv?'<button class="txtbtn" data-act="rmFoto">Tirar a foto</button>':''}`:'';
@@ -683,7 +768,7 @@ function scPForm(p){if(!p.init){p.init=1;const x=p.id&&peca(p.id);if(x){p.edit=1
  const nome=`<label class="f"><span>Nome ou descrição</span><input data-k="nome" value="${val(D,'nome')}" placeholder="Ex.: Longo verde com brilho" enterkeyhint="next"></label>
  <label class="f"><span>${bo?'Cor da bolsa':D.categoria==='Sapatos'?'Número':'Tamanho'}</span><input data-k="tamanho" value="${val(D,'tamanho')}" placeholder="${bo?'Ex.: Dourada':D.categoria==='Sapatos'?'Ex.: 36':'Ex.: M ou 40-42'}" enterkeyhint="next"></label>
  <label class="f"><span>Valor do aluguel (opcional)</span><input inputmode="decimal" data-k="valor" value="${val(D,'valor')}" placeholder="Deixe vazio se combina na hora"></label>`;
- const resto=`<label class="f"><span>Quanto a peça custou (opcional)</span><input inputmode="decimal" data-k="custo" value="${val(D,'custo')}" placeholder="Ex.: 900"></label><p class="hint">Serve para ver quando a peça já se pagou.</p>
+ const resto=`<label class="f"><span>Quanto a peça custou (opcional)</span><input inputmode="decimal" data-k="custo" value="${val(D,'custo')}" placeholder="Ex.: 900"></label><p class="hint">Serve para ver quando a peça já se pagou.</p><label class="f"><span>Valor de venda da peça (opcional)</span><input inputmode="decimal" data-k="venda" value="${val(D,'venda')}" placeholder="Ex.: 1.500"></label><p class="hint">Vai no contrato: é o que a cliente paga se perder ou estragar a peça sem conserto.</p>
  <label class="f"><span>Observações (opcional)</span><textarea data-k="obs" rows="3">${val(D,'obs')}</textarea></label>`;
  const outro=p.id&&editandoOutro(p.id),aviso=outro?`<p class="warn">${esc(outro.nome)} está editando esta peça agora. Se as duas salvarem, vale a última.</p>`:'';
  const bar=`${errBox(p)}<div class="bar"><div><button class="btn gold" data-act="savePeca" ${p.saving?'disabled':''}>${p.saving?'Salvando…':p.fila?'Salvar e ir para a próxima':'Salvar peça'}</button></div></div>`;
@@ -737,7 +822,7 @@ function scCliente(p){const c=clientes().find(z=>z.k===p.k);if(!c)return gone('C
  <div class="kv"><div><span>Aluguéis</span><b>${c.as.filter(a=>a.situacao!=='Cancelado').length}</b></div><div><span>Total gasto na loja</span><b>${esc(brl(gasto))}</b></div><div class="hl"><span>Deve agora</span><b>${esc(brl(dv))}</b></div></div>
  ${RO?'':`<div class="acts"><button class="btn gold" data-act="novoCli" data-k="${esc(c.k)}">${ic('plus')} Novo aluguel para ela</button></div>`}
  <h3 class="sec">Aluguéis dela</h3><div class="list">${as.map(a=>rowA(a)).join('')}</div>`}
-function scAjustes(p){if(!p.init){p.init=1;const g=agCfg();p.D={nome:S.config.nome||'Estilosa',whatsapp:telFmt(S.config.whatsapp||''),pix:S.config.pix||'',dias:g.dias.slice(),ini:g.ini,fim:g.fim,dur:String(g.dur),pausaIni:g.pausaIni,pausaFim:g.pausaFim}}const D=p.D;
+function scAjustes(p){if(!p.init){p.init=1;const g=agCfg();p.D={nome:S.config.nome||'Estilosa',whatsapp:telFmt(S.config.whatsapp||''),pix:S.config.pix||'',dias:g.dias.slice(),ini:g.ini,fim:g.fim,dur:String(g.dur),pausaIni:g.pausaIni,pausaFim:g.pausaFim,contrato:String(S.config.contrato||'').trim()||CONTRATO_PADRAO,cidade:S.config.cidade||CIDADE_PADRAO}}const D=p.D;
  return`<p class="hint">Esses dados entram nas mensagens de WhatsApp.</p><label class="f"><span>Nome da loja</span><input data-k="nome" value="${val(D,'nome')}"></label>
  <label class="f"><span>WhatsApp da loja</span><input type="tel" inputmode="tel" data-k="whatsapp" value="${val(D,'whatsapp')}" placeholder="(27) 99733-3789"></label>
  <label class="f"><span>Chave Pix (vai na mensagem de cobrança)</span><input data-k="pix" value="${val(D,'pix')}" placeholder="Ex.: CPF, e-mail ou celular"></label>
@@ -745,6 +830,7 @@ function scAjustes(p){if(!p.init){p.init=1;const g=agCfg();p.D={nome:S.config.no
  <div class="two"><label class="f"><span>Abre às</span><input type="time" data-k="ini" value="${val(D,'ini')}"></label><label class="f"><span>Fecha às</span><input type="time" data-k="fim" value="${val(D,'fim')}"></label></div>
  <div class="f"><span>Duração de cada prova</span><div class="chips wrap">${['15','20','30','45','60'].map(m=>`<button class="chip ${D.dur===m?'on':''}" data-act="sk" data-k2="dur" data-v="${m}">${m} min</button>`).join('')}</div></div>
  <div class="two"><label class="f"><span>Pausa (início, opcional)</span><input type="time" data-k="pausaIni" value="${val(D,'pausaIni')}"></label><label class="f"><span>Pausa (fim)</span><input type="time" data-k="pausaFim" value="${val(D,'pausaFim')}"></label></div>
+ <h3 class="sec">Contrato</h3><label class="f"><span>Cidade da loja (vai no fim do contrato)</span><input data-k="cidade" value="${val(D,'cidade')}"></label><p class="hint" style="margin-top:10px"><b>Texto do contrato.</b> As palavras entre chaves são trocadas pelos dados do aluguel: ${CT_CAMPOS.map(k=>'{'+k+'}').join(' ')}.</p><label class="f"><textarea data-k="contrato" rows="14">${val(D,'contrato')}</textarea></label><div class="acts"><button class="btn line" data-act="ctPadrao">Voltar ao texto padrão</button></div>
  ${errBox(p)}<div class="bar"><div><button class="btn gold" data-act="saveCfg" ${p.saving?'disabled':''}>${p.saving?'Salvando…':'Salvar'}</button></div></div>`}
 function scAjuda(){const Q=(t,b,v)=>`<details><summary>${t}${v?' <span class="vtag">▶ vídeo</span>':''}</summary><div>${b}${v?`<button class="btn gold vbtn" data-act="verVideo" data-v="${v}" data-t="${esc(t)}">▶ Ver o vídeo</button>`:''}</div></details>`;
  return`<p class="hint" style="margin:0 0 12px">Toque numa pergunta para ver a resposta. As que têm <b>▶ vídeo</b> mostram o passo a passo na tela.</p><div class="faq">${Q('Chegou uma cliente. Como eu lanço?','<ol><li>Toque em <b>Início</b> e depois no botão dourado <b>Novo aluguel</b>.</li><li>Escolha o dia que ela veio alugar (já vem hoje), o dia do ajuste do vestido com o horário (se tiver), o dia que ela busca, o dia da festa e o dia que devolve.</li><li>Toque na foto da peça. Se ela levar sapato, joia ou bolsa junto, toque também nas fotos deles. As que já estão ocupadas nessas datas ficam apagadas.</li><li>Escreva o nome e o WhatsApp dela.</li><li>Escreva o valor e quanto ela já pagou.</li><li>Confira e toque em <b>Salvar aluguel</b>. Depois toque no botão verde para mandar a confirmação no WhatsApp.</li></ol>','lancar-aluguel')}
@@ -760,7 +846,7 @@ function scAjuda(){const Q=(t,b,v)=>`<details><summary>${t}${v?' <span class="vt
 
 /* ---------- telas ---------- */
 const SC={inicio:{t:'',h:scInicio},alugueis:{t:'Aluguéis',h:scAlugueis,l:lsAlugueis},pecas:{t:'Peças',h:scPecas,l:lsPecas},resumo:{t:'Resumo',h:scResumo},mais:{t:'Mais',h:scMais},
- aluguel:{t:'Aluguel',h:scAluguel},novo:{t:p=>p.edit?'Editar aluguel':'Novo aluguel',form:1,h:scNovo,l:lsNovo},peca:{t:'Peça',h:scPeca},pform:{t:p=>p.fila?'Completar ('+faltando().length+' faltando)':p.edit?'Editar peça':'Nova peça',form:1,h:scPForm},
+ aluguel:{t:'Aluguel',h:scAluguel},contrato:{t:'Contrato',h:scContrato},contratoAss:{t:'Assinar o contrato',form:1,h:scContratoAss},novo:{t:p=>p.edit?'Editar aluguel':'Novo aluguel',form:1,h:scNovo,l:lsNovo},peca:{t:'Peça',h:scPeca},pform:{t:p=>p.fila?'Completar ('+faltando().length+' faltando)':p.edit?'Editar peça':'Nova peça',form:1,h:scPForm},
  despesas:{t:'Despesas',h:scDespesas},dform:{t:p=>p.edit?'Editar despesa':'Nova despesa',form:1,h:scDForm},clientes:{t:'Clientes',h:scClientes,l:lsClientes},cliente:{t:'Cliente',h:scCliente},ajuda:{t:'Como usar',h:scAjuda},ajustes:{t:'Dados da loja',form:1,h:scAjustes},setup:{t:'Conectar aos dados',form:1,h:scSetup},lote:{t:'Várias fotos de uma vez',form:1,h:scLote},catalogo:{t:'Catálogo para clientes',form:1,h:scCatalogo},provaform:{t:p=>p.edit?'Editar prova':'Marcar prova',form:1,h:scProvaForm},prova:{t:'Prova',h:scProva},avisos:{t:'Avisos no celular',form:1,h:scAvisos}};
 const TIPOS=[['conflito','Conflito de datas','Na hora em que a mesma peça ficar com duas clientes nas mesmas datas.'],['manha','Bom dia, por volta das 8h','Quem busca, quem devolve e quem está atrasada no dia.'],['vespera','Véspera, por volta das 19h','Quem busca e devolve amanhã, pra mandar o lembrete.'],['mes','Fechamento do mês','No dia 1º, o lucro do mês que passou.'],['novos','Nova reserva de outro aparelho','Pra acompanhar o que é lançado em outro celular.'],['atualizacao','Atualização do app','Quando sair uma versão nova do app.']];
 const TPAD={conflito:true,manha:true,vespera:true,mes:true,novos:false,atualizacao:true};
@@ -912,7 +998,7 @@ let rq=0;const later=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;render(false
 function render(force){const c=cur(),sc=SC[c.n]||SC.inicio,tt=typeof sc.t==='function'?sc.t(c.p):sc.t;document.body.classList.toggle('isform',!!sc.form);V.dataset.sc=c.n;
  const left=stack.length>1?(sc.form?'<button class="hb" data-act="cancelar">Cancelar</button>':`<button class="hb" data-act="voltar" aria-label="Voltar">${ic('back')}</button>`):'';
  HD.innerHTML=(c.n==='inicio'?`<h1 class="brand">${esc(loja())}</h1>`:`${left}<h1>${esc(tt)}</h1>`)+'<button id="pres" class="pr" data-act="verPresenca"></button><button id="sync" class="sy" data-act="sincronizar" aria-live="polite"></button>';pinta();pintaPres();const ck=c.n+'|'+(c.p.id||'');if(ck!==PRES.tela){PRES.tela=ck;clearTimeout(PRES.t);PRES.t=setTimeout(()=>presenca(false),1200)}
- const tab=TOP.includes(c.n)?c.n:({provaform:'alugueis',prova:'alugueis',catalogo:'mais',setup:'mais',lote:'pecas',avisos:'mais',aluguel:'alugueis',novo:'inicio',peca:'pecas',pform:'pecas',despesas:'mais',dform:'mais',clientes:'mais',cliente:'mais',ajuda:'mais',ajustes:'mais'})[c.n];
+ const tab=TOP.includes(c.n)?c.n:({provaform:'alugueis',prova:'alugueis',catalogo:'mais',setup:'mais',lote:'pecas',avisos:'mais',aluguel:'alugueis',novo:'inicio',peca:'pecas',pform:'pecas',despesas:'mais',dform:'mais',clientes:'mais',cliente:'mais',ajuda:'mais',ajustes:'mais',contrato:'alugueis',contratoAss:'alugueis'})[c.n];
  NAV.querySelectorAll('button').forEach(b=>{const on=b.dataset.go===tab;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});pintaAbas();
  if(EST!=='pronto'&&c.n!=='setup'){V.innerHTML=EST==='sem'?`<div class="state"><h2>Sem internet</h2><p>Na primeira vez o app precisa de internet para baixar os dados. Conecte o celular e toque abaixo.</p><button class="btn gold" data-act="sincronizar">Tentar de novo</button></div>`:EST==='erro'?`<div class="state"><h2>O app perdeu o acesso aos dados</h2><p>A chave de acesso venceu ou foi trocada. Peça ao Brayan para conectar de novo.</p><button class="btn line" data-go="setup">Conectar</button></div>`:`<div class="state"><h2>Abrindo a loja…</h2><p>Só um instante.</p></div>`;return}
  if(sc.form&&!force)return;
@@ -923,6 +1009,23 @@ function render(force){const c=cur(),sc=SC[c.n]||SC.inicio,tt=typeof sc.t==='fun
 const P=()=>cur().p;const curA=()=>S.alugueis.find(a=>a.id===P().id);
 const mudar=async(a,campos,txt)=>{const prev=strip(a);if(await upd('alugueis',a.id,Object.assign({atualizadoEm:agora()},campos)))toast(txt,async()=>{if(await put('alugueis',a.id,prev))toast('Desfeito')})};
 const ACT={
+ imprimir:()=>print(),
+ limpaAss:()=>{const cv=document.getElementById('cvass');if(!cv)return;cv.width=0;ctCanvas()},
+ assinarCt:async b=>{const p=P(),D=p.D,a=curA(),er=document.getElementById('cterr');if(!a||b.disabled)return;const falha=t=>{er.innerHTML=`<p class="warn">${esc(t)}</p>`;er.scrollIntoView({block:'center'})};er.innerHTML='';
+  if(String(D.nm||'').trim().split(/\s+/).length<2)return falha('Escreva o nome completo da cliente.');
+  if(dig(D.cpf).length!==11)return falha('Escreva o CPF (11 números).');
+  if(!/^\d{2}\/\d{2}\/\d{4}$/.test(String(D.nasc||'').trim()))return falha('Escreva a data de nascimento assim: 25/03/1990.');
+  if(String(D.end||'').trim().length<5||!String(D.cid||'').trim())return falha('Preencha o endereço e a cidade.');
+  const cv=document.getElementById('cvass');if(!cv||!cv.dataset.tem)return falha('Falta a assinatura da cliente no quadro branco.');
+  if(!document.getElementById('ctok').checked)return falha('Marque que a cliente leu e concorda com o contrato.');
+  if(!navigator.onLine)return falha('Precisa de internet para guardar a assinatura.');
+  b.disabled=true;b.textContent='Salvando…';
+  try{const blob=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.85));const {id}=await AS.upload(blob);
+   const t=s=>String(s||'').trim();
+   await upd('alugueis',a.id,{contrato:{texto:p.texto,assinadoEm:agora(),nome:t(D.nm),cpf:dig(D.cpf),dados:{rg:t(D.rg),nasc:t(D.nasc),end:t(D.end),bai:t(D.bai),cid:t(D.cid),cep:t(D.cep)},assinatura:id,aparelho:APARELHO},atualizadoEm:agora()});
+   p.dirty=0;toast('Contrato assinado e guardado!');replaceTop('contrato',{id:a.id})}
+  catch(e){b.disabled=false;b.textContent='Salvar contrato assinado';falha('Não consegui guardar a assinatura. Confira a internet e tente de novo.')}},
+ ctPadrao:()=>{const p=P();p.D.contrato=CONTRATO_PADRAO;p.dirty=1;render(true)},
  voltar:()=>back(),
  cancelar:async()=>{if(P().dirty&&!(await ask({t:'Sair sem salvar?',txt:'O que você escreveu aqui vai ser perdido.',ok:'Sair',no:'Continuar aqui'})))return;back()},
  seg:b=>{P().f=b.dataset.v;render(true)},
@@ -963,7 +1066,7 @@ const ACT={
   if(D.file){try{if(!AS)throw 0;const blob=await compress(D.file);let r;try{r=await AS.upload(blob,{type:'image/jpeg'})}catch(er){if(er&&er.code==='store_unavailable'){await new Promise(z=>setTimeout(z,1200));r=await AS.upload(blob,{type:'image/jpeg'})}else throw er}foto=r.id}
    catch(er){p.saving=0;p.err=er&&er.code==='offline'?'Sem internet agora. A foto só sobe com internet.':er&&er.code==='senha'?'O app perdeu o acesso aos dados. Fale com o Brayan.':'A foto não subiu. Confira a internet e tente de novo.';render(true);scrollErr();return}}
   const id=p.edit?p.id:newId('pecas'),now=agora(),o=p.edit?peca(p.id):null;
-  const doc={codigo:cod,categoria:D.categoria,tags:(D.tags||[]).filter(ehTag),nome:String(D.nome).trim(),tamanho:String(D.tamanho||'').trim(),valor:r2(num(D.valor)),custo:r2(num(D.custo)),obs:String(D.obs||'').trim(),foto,criadoEm:(o&&o.criadoEm)||now,atualizadoEm:now};
+  const doc={codigo:cod,categoria:D.categoria,tags:(D.tags||[]).filter(ehTag),nome:String(D.nome).trim(),tamanho:String(D.tamanho||'').trim(),valor:r2(num(D.valor)),custo:r2(num(D.custo)),venda:r2(num(D.venda)),obs:String(D.obs||'').trim(),foto,criadoEm:(o&&o.criadoEm)||now,atualizadoEm:now};
   const ok=await put('pecas',id,doc);p.saving=0;if(!ok){render(true);return}
   if(old&&old!==foto&&AS)AS.delete(old).catch(()=>{});if(D.preview)URL.revokeObjectURL(D.preview);
   const below=stack[stack.length-2];if(!p.edit&&below&&below.n==='novo'&&below.p.D){const bD=below.p.D;bD.pecas=[...(bD.pecas||[]).filter(z=>z!==id),id];bD.pecaId=principal(bD)||id;const soma=r2(bD.pecas.reduce((t,z)=>t+num((z===id?doc:peca(z)||{}).valor),0));if(!bD.valor||num(bD.valor)===num(bD.vAuto))bD.valor=soma>0?fmtN(soma):'';bD.vAuto=soma;below.p.c=''}
@@ -980,7 +1083,7 @@ const ACT={
  delDesp:async()=>{const p=P(),x=S.despesas.find(z=>z.id===p.id);if(!x)return;if(!(await ask({t:'Apagar esta despesa?',ok:'Apagar',no:'Não',danger:1})))return;const prev=strip(x);if(await del('despesas',x.id)){back();toast('Despesa apagada',async()=>{if(await put('despesas',x.id,prev))toast('Despesa de volta')})}},
  saveCfg:async()=>{const p=P(),D=p.D;if(p.saving)return;if(D.whatsapp&&!telOk(D.whatsapp)){p.err='O WhatsApp precisa ter DDD. Ex.: (27) 99733-3789';render(true);return}p.saving=1;render(true);
   if(!(hm(D.ini)<hm(D.fim))){p.saving=0;p.err='O horário de fechar tem que ser depois do de abrir.';render(true);return}if(!D.dias.length){p.saving=0;p.err='Escolha pelo menos um dia de atendimento.';render(true);return}
-  const ok=await put('config','loja',Object.assign({},S.config,{nome:String(D.nome||'').trim()||'Estilosa',whatsapp:dig(D.whatsapp),pix:String(D.pix||'').trim(),agenda:{dias:D.dias.slice().sort(),ini:D.ini,fim:D.fim,dur:+D.dur||30,pausaIni:hm(D.pausaIni)<hm(D.pausaFim)?D.pausaIni:'',pausaFim:hm(D.pausaIni)<hm(D.pausaFim)?D.pausaFim:''},atualizadoEm:agora()}));p.saving=0;if(ok){toast('Dados salvos');back()}else render(true)},
+  const ok=await put('config','loja',Object.assign({},S.config,{nome:String(D.nome||'').trim()||'Estilosa',whatsapp:dig(D.whatsapp),pix:String(D.pix||'').trim(),agenda:{dias:D.dias.slice().sort(),ini:D.ini,fim:D.fim,dur:+D.dur||30,pausaIni:hm(D.pausaIni)<hm(D.pausaFim)?D.pausaIni:'',pausaFim:hm(D.pausaIni)<hm(D.pausaFim)?D.pausaFim:''},cidade:String(D.cidade||'').trim().slice(0,60),contrato:String(D.contrato||'').trim()===CONTRATO_PADRAO.trim()?'':String(D.contrato||'').trim().slice(0,20000),atualizadoEm:agora()}));p.saving=0;if(ok){toast('Dados salvos');back()}else render(true)},
  exportar:b=>exportar(b),
  completar:()=>{const x=proxFaltando();if(x)go('pform',{id:x.id,fila:1})},
  verPresenca:()=>{const o=PRES.outros;if(!o.length)return;const sh=sheet(`<h3>Usando o app agora</h3>${o.map(x=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(x.quando))/60000));return`<p><b style="color:var(--ink)">${esc(x.nome)}</b> · ${esc(x.tela||'no app')} · ${m?'há '+m+' min':'agora'}</p>`}).join('')}<p>Para não mexerem na mesma peça, o Completar pula a que a outra pessoa está editando.</p><div class="shb"><button class="btn gold" data-r="1">Fechar</button></div>`);sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('[data-r]'))sh.remove()})},
