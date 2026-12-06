@@ -127,6 +127,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 input::placeholder,textarea::placeholder{color:#8a7f6d}
 .search{margin:2px 0 14px}
 .hint{color:var(--mut);font-size:15.5px;margin:2px 0 6px}
+.dupl{display:block;color:var(--amb);font-weight:800;font-size:12px;line-height:1.2;margin-top:2px}
 .err,.warn{border-radius:12px;padding:12px 14px;font-weight:700;margin:14px 0}
 .err{background:var(--redbg);color:var(--red)}.warn{background:var(--ambbg);color:var(--amb)}.ok{background:var(--grnbg);color:var(--grn);border-radius:12px;padding:12px 14px;font-weight:800;margin:0 0 14px}
 .pill.tag{background:#2a2140;color:#d9c8ff}
@@ -783,9 +784,37 @@ function scPForm(p){if(!p.init){p.init=1;const x=p.id&&peca(p.id);if(x){p.edit=1
  <label class="f"><span>Observações (opcional)</span><textarea data-k="obs" rows="3">${val(D,'obs')}</textarea></label>`;
  const outro=p.id&&editandoOutro(p.id),aviso=outro?`<p class="warn">${esc(outro.nome)} está editando esta peça agora. Se as duas salvarem, vale a última.</p>`:'';
  const bar=`${errBox(p)}<div class="bar"><div><button class="btn gold" data-act="savePeca" ${p.saving?'disabled':''}>${p.saving?'Salvando…':p.fila?'Salvar e ir para a próxima':'Salvar peça'}</button></div></div>`;
- if(p.fila)return`${aviso}<p class="hint">${p.semCor?`Confira a cor ou tipo: se trocar, o código muda sozinho (agora: <b>${esc(D.codigo)}</b>).`:`<b>${esc(D.codigo)}</b> · ${esc(D.categoria)}.`} Escreva o nome e, se quiser, o tamanho. Ao salvar, o app já abre a próxima.</p>${foto}${p.semCor?cor:''}${nome}${marc}
+ if(p.fila)return`${aviso}<p class="hint">${p.semCor?`Confira a cor ou tipo: se trocar, o código muda sozinho (agora: <b>${esc(D.codigo)}</b>).`:`<b>${esc(D.codigo)}</b> · ${esc(D.categoria)}.`} Escreva o nome e, se quiser, o tamanho. Ao salvar, o app já abre a próxima.</p>${foto}${dupAviso(p)}${p.semCor?cor:''}${nome}${marc}
  <details class="faq" style="margin-top:14px"><summary>Trocar foto${p.semCor?'':', cor'}, código e mais</summary><div>${fbt}${p.semCor?'':cor}${cod}${resto}</div></details>${bar}`;
- return`${aviso}${foto}${fbt}${cor}${marc}${cod}${nome}${resto}${bar}`}
+ return`${aviso}${foto}${dupAviso(p)}${fbt}${cor}${marc}${cod}${nome}${resto}${bar}`}
+/* ---------- peça repetida: foto parecida ---------- */
+async function imgDe(src){const u=typeof src==='string'?src:URL.createObjectURL(src);try{return await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u})}finally{if(typeof src!=='string')URL.revokeObjectURL(u)}}
+function cinza(img,W){const k=W/Math.max(img.naturalWidth,img.naturalHeight),w=Math.max(9,Math.round(img.naturalWidth*k)),h=Math.max(9,Math.round(img.naturalHeight*k)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);for(let i=0;i<w*h;i++)g[i]=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;return{g,w,h,d}}
+function corMeio(G,R){const{d,w}=G,x0=R.x+Math.floor(R.w*.3),x1=R.x+Math.ceil(R.w*.7),y0=R.y+Math.floor(R.h*.3),y1=R.y+Math.ceil(R.h*.7),s=[0,0,0];let n=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=(y*w+x)*4;s[0]+=d[i];s[1]+=d[i+1];s[2]+=d[i+2];n++}return s.map(v=>Math.round(v/Math.max(1,n)).toString(16).padStart(2,'0')).join('')}
+function apara(G){const{g,w,h}=G,dp=(n,f)=>{let s=0,q=0;for(let i=0;i<n;i++){const v=f(i);s+=v;q+=v*v}const m=s/n;return Math.sqrt(Math.max(0,q/n-m*m))},lin=y=>dp(w,x=>g[y*w+x]),col=x=>dp(h,y=>g[y*w+x]);
+ let t=0,b=h-1,l=0,r=w-1;while(b-t>16&&lin(t)<6)t++;while(b-t>16&&lin(b)<6)b--;while(r-l>16&&col(l)<6)l++;while(r-l>16&&col(r)<6)r--;return{x:l,y:t,w:r-l+1,h:b-t+1}}
+function dh(G,R){const{g,w}=G,m=(x0,x1,y0,y1)=>{let s=0,n=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){s+=g[y*w+x];n++}return n?s/n:0};let bits='';
+ for(let j=0;j<8;j++){const y0=R.y+Math.floor(j*R.h/8),y1=Math.max(y0+1,R.y+Math.floor((j+1)*R.h/8)),v=[];for(let i=0;i<9;i++){const x0=R.x+Math.floor(i*R.w/9),x1=Math.max(x0+1,R.x+Math.floor((i+1)*R.w/9));v.push(m(x0,x1,y0,y1))}for(let i=0;i<8;i++)bits+=v[i]>v[i+1]?'1':'0'}
+ let hx='';for(let i=0;i<64;i+=4)hx+=parseInt(bits.slice(i,i+4),2).toString(16);return hx}
+const CORTES=[[0,0,1,1],[0,.05,1,.9],[0,.12,1,.82],[0,.1,1,.8],[0,.15,1,.6],[.1,.1,.8,.8],[0,0,1,.7],[0,.3,1,.7]];
+async function fotoHash(src){const G=cinza(await imgDe(src),180),R=apara(G);return CORTES.map(([a,b,c,d])=>{const Q={x:R.x+Math.round(R.w*a),y:R.y+Math.round(R.h*b),w:Math.max(9,Math.round(R.w*c)),h:Math.max(8,Math.round(R.h*d))};return dh(G,Q)+corMeio(G,Q)})}
+const hDist=(a,b)=>{let n=0;for(let i=0;i<16;i++){let x=parseInt(a[i],16)^parseInt(b[i],16);while(x){n+=x&1;x>>=1}}return n};
+const cDist=(a,b)=>Math.max(...[16,18,20].map(i=>Math.abs(parseInt(a.slice(i,i+2),16)-parseInt(b.slice(i,i+2),16))));
+function fotoIgual(A,B){if(!A||!B||!A.length||!B.length)return false;for(let i=0;i<A.length;i++)for(let j=0;j<B.length;j++){const a=A[i],b=B[j];if(a.length<22||b.length<22)continue;if(hDist(a,b)<=(i===0&&j===0?10:5)&&cDist(a,b)<=20)return true}return false}
+const K_FH='estilosa.fh';let FH=pega(K_FH)||{},fhRodando=null;
+const fhDe=x=>Array.isArray(x.fh)&&x.fh.length?x.fh:(x.foto&&FH[x.foto])||null;
+async function blobFoto(id){const ca=await abreCache();if(ca){const h=await ca.match(FKEY(id));if(h)return h.blob()}
+ if(!GHM())throw 0;const r=await gh(CFG,'fotos/'+id+'.jpg',{headers:{Accept:'application/vnd.github.raw'}});if(!r.ok)throw 0;const b=await r.blob();if(ca)ca.put(FKEY(id),new Response(b,{headers:{'Content-Type':'image/jpeg'}})).catch(()=>{});return b}
+function fhFaltando(){if(fhRodando)return fhRodando;fhRodando=(async()=>{const fila=S.pecas.filter(x=>fotoOk(x.foto)&&!fhDe(x));let n=0;
+ const um=async x=>{try{FH[x.foto]=await fotoHash(await blobFoto(x.foto))}catch(e){FH[x.foto]=[]}if(++n%8===0)guarda(K_FH,FH)};
+ await Promise.all([0,1,2].map(async()=>{while(fila.length)await um(fila.shift())}));guarda(K_FH,FH)})().finally(()=>{fhRodando=null});return fhRodando}
+const fotoRepetida=(H,semId)=>H&&H.length?S.pecas.filter(x=>x.id!==semId&&fotoIgual(H,fhDe(x))):[];
+function nomeRepetido(D,semId){const n=norm(D.nome);if(n.length<4)return[];return S.pecas.filter(x=>x.id!==semId&&norm(x.nome)===n&&(!D.tamanho||!x.tamanho||norm(x.tamanho)===norm(D.tamanho)))}
+const listaP=L=>L.slice(0,3).map(x=>(x.codigo||'?')+(x.nome?' ('+x.nome+')':'')).join(', ')+(L.length>3?' e mais '+(L.length-3):'');
+async function checaFoto(p,file){p.D.fh=null;p.dupF=[];try{const h=await fotoHash(file);if(p.D.file!==file)return;p.D.fh=h;await fhFaltando();if(p.D.file!==file)return;p.dupF=fotoRepetida(h,p.id);if(p.dupF.length&&cur().p===p)render(true)}catch(e){}}
+async function checaLote(p){const L=p.D.arqs;for(const a of L)if(!a.fh&&a.thumb){try{a.fh=await fotoHash(a.thumb)}catch(e){a.fh=[]}}
+ try{await fhFaltando()}catch(e){}let mudou=0;L.forEach((a,i)=>{const d=fotoRepetida(a.fh),dl=L.slice(0,i).some(b=>fotoIgual(a.fh,b.fh));if(d.length!==(a.dup||[]).length||dl!==!!a.dupL)mudou=1;a.dup=d;a.dupL=dl});if(mudou&&cur().p===p)render(true)}
+function dupAviso(p){const L=p.dupF||[];return L.length?`<div class="warn">Essa foto parece com ${L.length>1?'as peças':'a peça'} ${esc(listaP(L))}. Confira se ela já não está cadastrada.<div>${L.slice(0,3).map(x=>`<button class="txtbtn" data-go="peca" data-id="${esc(x.id)}">Ver a ${esc(x.codigo||'peça')}</button>`).join(' ')}</div></div>`:''}
 async function compress(file,M=1400,q=.82){const u=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
  const k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k));
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw new Error('blob');return b}finally{URL.revokeObjectURL(u)}}
@@ -963,10 +992,11 @@ function scLote(p){if(!p.init){p.init=1;p.D={categoria:CORES.some(z=>z[0]===p.ca
  <div class="f"><span>Também são (opcional)</span><div class="chips wrap">${TAGS.map(t=>`<button class="chip ${D.tags.includes(t)?'on':''}" data-act="tagT" data-v="${esc(t)}" ${p.saving?'disabled':''}><i class="sw" style="--sw:${cat(t)[2]}"></i>${esc(t)}</button>`).join('')}</div></div>
  <label class="f"><span>2. Valor do aluguel (opcional, se for igual para todas)</span><input inputmode="decimal" data-k="valor" value="${val(D,'valor')}" placeholder="Ex.: 250"></label>
  <div class="f"><span>3. Fotos</span></div>${p.saving?'':`<label class="btn line filebtn">${ic('cam')} ${n?'Escolher mais fotos':'Escolher as fotos'}<input type="file" accept="image/*" multiple data-lote aria-label="Fotos das peças"></label>`}
- ${n?`<p class="hint">${n} foto(s)${cods.length?': '+esc(cods[0])+(n>1?' até '+esc(cods[n-1]):''):''}</p><div class="grid">${D.arqs.map((a,i)=>`<div class="pc"><span class="ph pf" style="--sw:${cat(D.categoria)[2]}"><span class="hg">${ic('hanger')}</span><img data-ti="${a.k}" ${a.thumb?`src="${a.thumb}"`:''} alt=""></span><span class="pcb"><b class="cod">${esc(cods[i]||'—')}</b>${p.saving?'':`<button class="txtbtn" data-act="tiraLote" data-v="${a.k}">Tirar</button>`}</span></div>`).join('')}</div>`:''}
+ ${n?`<p class="hint">${n} foto(s)${cods.length?': '+esc(cods[0])+(n>1?' até '+esc(cods[n-1]):''):''}</p><div class="grid">${D.arqs.map((a,i)=>`<div class="pc"><span class="ph pf" style="--sw:${cat(D.categoria)[2]}"><span class="hg">${ic('hanger')}</span><img data-ti="${a.k}" ${a.thumb?`src="${a.thumb}"`:''} alt=""></span><span class="pcb"><b class="cod">${esc(cods[i]||'—')}</b>${a.dup&&a.dup.length?`<small class="dupl">Parece com ${esc(a.dup[0].codigo||'outra')}</small>`:a.dupL?'<small class="dupl">Foto repetida aqui</small>':''}${p.saving?'':`<button class="txtbtn" data-act="tiraLote" data-v="${a.k}">Tirar</button>`}</span></div>`).join('')}</div>`:''}
+ ${(()=>{const k=D.arqs.filter(a=>(a.dup&&a.dup.length)||a.dupL).length;return k&&!p.saving?`<p class="warn">${k} foto(s) parecem com peças que já estão cadastradas. O aviso aparece embaixo do código. Confira e toque em Tirar nas repetidas.</p>`:''})()}
  ${p.prog?`<p class="warn">${esc(p.prog)}</p>`:''}${errBox(p)}
  <div class="bar"><div><button class="btn gold" data-act="salvaLote" ${!n||p.saving?'disabled':''}>${p.saving?'Enviando…':n?'Cadastrar '+n+' peça(s)':'Escolha as fotos'}</button></div></div>`}
-async function thumbsLote(p){if(p.gerando)return;p.gerando=1;try{for(const a of p.D.arqs.slice()){if(a.thumb||a.ruim)continue;try{a.thumb=URL.createObjectURL(await compress(a.file,320,.7))}catch(e){a.ruim=1}const el=document.querySelector('img[data-ti="'+a.k+'"]');if(el&&a.thumb)el.src=a.thumb}}finally{p.gerando=0}}
+async function thumbsLote(p){if(p.gerando)return;p.gerando=1;try{for(const a of p.D.arqs.slice()){if(a.thumb||a.ruim)continue;try{a.thumb=URL.createObjectURL(await compress(a.file,320,.7))}catch(e){a.ruim=1}const el=document.querySelector('img[data-ti="'+a.k+'"]');if(el&&a.thumb)el.src=a.thumb}}finally{p.gerando=0}checaLote(p)}
 const tiposDe=D=>{const t={};for(const[k]of TIPOS)t[k]=!!D[k];return t};
 /* ---------- quem está usando o app agora ---------- */
 const PRES={outros:[],ultimaEsc:0,estadoEsc:'',ativo:Date.now(),tela:'',t:0,ocupado:0};
@@ -1070,15 +1100,17 @@ const ACT={
  reativar:async()=>{const a=curA();if(!a)return;const c=pidsA(a).flatMap(pid=>choques(pid,a.retirada,a.devolucao,a.id));if(c.some(z=>z.grave)){toast('A peça já foi alugada pra outra cliente nessas datas.');return}await mudar(a,{situacao:'Reservado'},'Voltou a ser reserva')},
  pagar:async()=>{const a=curA();if(!a)return;const r=await pagSheet(a,falta(a));if(!r)return;await mudar(a,{pago:r2(num(a.pago)+r.v),pagamento:r.forma,pagamentos:[...(a.pagamentos||[]),{data:hoje(),valor:r.v,forma:r.forma}].slice(-60)},`Recebido ${brl(r.v)}`)},
  delA:async()=>{const a=curA();if(!a)return;if(!(await ask({t:'Apagar este aluguel?',txt:'Ele some das listas e do resumo. Se a cliente só desistiu, use "Cliente desistiu".',ok:'Apagar',no:'Não',danger:1})))return;const prev=strip(a);if(await del('alugueis',a.id)){back();toast('Aluguel apagado',async()=>{if(await put('alugueis',a.id,prev))toast('Aluguel de volta')})}},
- rmFoto:()=>{const p=P();if(p.D.preview)URL.revokeObjectURL(p.D.preview);p.D.preview='';p.D.file=null;p.D.foto='';p.dirty=1;render(true)},
+ rmFoto:()=>{const p=P();if(p.D.preview)URL.revokeObjectURL(p.D.preview);p.D.preview='';p.D.file=null;p.dupF=[];p.D.fh=null;p.D.foto='';p.dirty=1;render(true)},
  savePeca:async()=>{const p=P(),D=p.D;if(p.saving)return;const cod=String(D.codigo||'').trim().toUpperCase();let e='';
   if(!D.categoria)e='Escolha a cor ou tipo da peça.';else if(!cod)e='Escreva o código. Ex.: VD01';else if(!/^[A-Z0-9._-]{1,20}$/.test(cod))e='Use só letras e números no código. Ex.: VD01';else if(S.pecas.some(x=>x.id!==p.id&&String(x.codigo||'').trim().toUpperCase()===cod))e=`O código ${cod} já existe. Use outro.`;else if(!String(D.nome||'').trim())e='Escreva o nome ou uma descrição da peça.';else if(num(D.valor)<0)e='O valor não pode ser negativo.';
   if(e){p.err=e;render(true);scrollErr();return}if(RO){toast('Sua conta só pode ver.');return}
+  if(!p.dupOk&&!p.fila){const fr=D.file&&D.fh?fotoRepetida(D.fh,p.id):[],nr=p.edit?[]:nomeRepetido(D,p.id),L=[...new Set([...fr,...nr])];
+   if(L.length){if(!(await ask({t:'Essa peça já pode estar cadastrada',txt:`Parece com ${listaP(L)}${fr.length?', pela foto':', pelo nome'}. Quer salvar mesmo assim?`,ok:'Salvar mesmo assim',no:'Voltar e conferir'})))return;p.dupOk=1}}
   p.saving=1;p.err='';render(true);const old=p.edit?((peca(p.id)||{}).foto||''):'';let foto=D.foto||'';
   if(D.file){try{if(!AS)throw 0;const blob=await compress(D.file);let r;try{r=await AS.upload(blob,{type:'image/jpeg'})}catch(er){if(er&&er.code==='store_unavailable'){await new Promise(z=>setTimeout(z,1200));r=await AS.upload(blob,{type:'image/jpeg'})}else throw er}foto=r.id}
    catch(er){p.saving=0;p.err=er&&er.code==='offline'?'Sem internet agora. A foto só sobe com internet.':er&&er.code==='senha'?'O app perdeu o acesso aos dados. Fale com o Brayan.':'A foto não subiu. Confira a internet e tente de novo.';render(true);scrollErr();return}}
   const id=p.edit?p.id:newId('pecas'),now=agora(),o=p.edit?peca(p.id):null;
-  const doc={codigo:cod,categoria:D.categoria,tags:(D.tags||[]).filter(ehTag),nome:String(D.nome).trim(),tamanho:String(D.tamanho||'').trim(),valor:r2(num(D.valor)),custo:r2(num(D.custo)),venda:r2(num(D.venda)),obs:String(D.obs||'').trim(),foto,criadoEm:(o&&o.criadoEm)||now,atualizadoEm:now};
+  const doc={codigo:cod,categoria:D.categoria,tags:(D.tags||[]).filter(ehTag),nome:String(D.nome).trim(),tamanho:String(D.tamanho||'').trim(),valor:r2(num(D.valor)),custo:r2(num(D.custo)),venda:r2(num(D.venda)),obs:String(D.obs||'').trim(),foto,criadoEm:(o&&o.criadoEm)||now,atualizadoEm:now};const fhv=!foto?null:D.file?D.fh:(o&&o.foto===foto?o.fh:null);if(fhv&&fhv.length)doc.fh=fhv;
   const ok=await put('pecas',id,doc);p.saving=0;if(!ok){render(true);return}
   if(old&&old!==foto&&AS)AS.delete(old).catch(()=>{});if(D.preview)URL.revokeObjectURL(D.preview);
   const below=stack[stack.length-2];if(!p.edit&&below&&below.n==='novo'&&below.p.D){const bD=below.p.D;bD.pecas=[...(bD.pecas||[]).filter(z=>z!==id),id];bD.pecaId=principal(bD)||id;const soma=r2(bD.pecas.reduce((t,z)=>t+num((z===id?doc:peca(z)||{}).valor),0));if(!bD.valor||num(bD.valor)===num(bD.vAuto))bD.valor=soma>0?fmtN(soma):'';bD.vAuto=soma;below.p.c=''}
@@ -1107,7 +1139,7 @@ const ACT={
   try{while(D.arqs.length){const a=D.arqs[0],t0=Date.now();p.prog=`Enviando ${ok+ruins+1} de ${total}… deixe o app aberto e a tela ligada.`;render(true);
     let blob=null;try{blob=await compress(a.file)}catch(e){ruins++;D.arqs.shift();continue}
     let r;try{r=await AS.upload(blob)}catch(e){if(e&&e.code==='rede'){p.prog='A internet ou o GitHub pediu uma pausa. Tentando de novo…';render(true);await espera(Math.min(60,e.espera||15)*1000);r=await AS.upload(blob)}else throw e}
-    const now=agora();await put('pecas',newId(),{codigo:proxCod(D.categoria),categoria:D.categoria,tags:(D.tags||[]).slice(),nome:'',tamanho:'',valor:v,custo:0,obs:'',foto:r.id,criadoEm:now,atualizadoEm:now});
+    const now=agora();await put('pecas',newId(),{codigo:proxCod(D.categoria),categoria:D.categoria,tags:(D.tags||[]).slice(),nome:'',tamanho:'',valor:v,custo:0,obs:'',foto:r.id,...(a.fh&&a.fh.length?{fh:a.fh}:{}),criadoEm:now,atualizadoEm:now});
     if(a.thumb)URL.revokeObjectURL(a.thumb);D.arqs.shift();ok++;const dt=Date.now()-t0;if(dt<1300)await espera(1300-dt)}}
   catch(e){p.err=`Parou na foto ${ok+ruins+1} (${e&&e.code==='offline'?'sem internet':e&&e.code==='senha'?'sem acesso aos dados':'falha no envio'}). ${ok} peça(s) já foram cadastradas. Toque em Cadastrar para continuar as que faltam.`}
   finally{LOTE=false;p.saving=0;p.prog='';try{wl&&wl.release()}catch(e){}flush()}
@@ -1175,7 +1207,7 @@ document.addEventListener('input',e=>{const el=e.target;if(el.closest('.ov'))ret
  if(k==='codigo')p.D.ct=1;if(k==='cliente'){const s=$('#sug');if(s)s.innerHTML=sugHtml(el.value)}if(el.type==='checkbox')render(true)});
 document.addEventListener('change',e=>{const el=e.target;if(el.closest('.ov'))return;const p=cur().p;if(!p.D)return;
  if(el.type==='file'&&el.hasAttribute('data-lote')){const fs=[...(el.files||[])].filter(f=>!f.type||/^image\//.test(f.type));for(const f of fs)p.D.arqs.push({file:f,k:rid(),thumb:''});p.dirty=1;el.value='';render(true);thumbsLote(p);return}
- if(el.type==='file'&&el.hasAttribute('data-photo')){const f=el.files&&el.files[0];if(!f)return;if(f.type&&!/^image\//.test(f.type)){toast('Escolha uma foto.');return}if(p.D.preview)URL.revokeObjectURL(p.D.preview);p.D.file=f;p.D.preview=URL.createObjectURL(f);p.dirty=1;render(true);return}
+ if(el.type==='file'&&el.hasAttribute('data-photo')){const f=el.files&&el.files[0];if(!f)return;if(f.type&&!/^image\//.test(f.type)){toast('Escolha uma foto.');return}if(p.D.preview)URL.revokeObjectURL(p.D.preview);p.D.file=f;p.D.preview=URL.createObjectURL(f);p.dirty=1;p.dupOk=0;p.dupF=[];render(true);checaFoto(p,f);return}
  if(el.type==='date'||el.type==='time'){const k=el.dataset.k;p.D[k]=el.value;p.dirty=1;if(cur().n==='provaform'&&k==='data')p.D.hora='';if(cur().n==='novo'&&k==='ajuste')p.D.ajusteHora='';if(k==='retirada'&&isD(el.value)){if(cur().n==='novo'&&(!isD(p.D.uso)||p.D.uso<el.value))p.D.uso=addD(el.value,1);const base=isD(p.D.uso)&&p.D.uso>=el.value?p.D.uso:addD(el.value,1);if(!isD(p.D.devolucao)||p.D.devolucao<base)p.D.devolucao=addD(base,1)}
  if(k==='uso'&&isD(el.value)&&(!isD(p.D.devolucao)||p.D.devolucao<el.value))p.D.devolucao=addD(el.value,1);render(true)}});
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG')return;const id=t.dataset.fid;if(id&&fotoOk(id)&&!t.dataset.alt){t.dataset.alt='1';t.src='https://drive.google.com/thumbnail?id='+id+'&sz=w1000'}else t.classList.add('broken')},true);
