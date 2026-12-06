@@ -301,7 +301,7 @@ down:'<path d="M12 3.5v12M7 11l5 5 5-5M4 20.5h16"/>',
 cam:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/>',
 chev:'<path d="m9 5 7 7-7 7"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>'};
-const VERSAO='2026-12-06.10';
+const VERSAO='2026-12-06.11';
 const VAPID='BFZD-zAJBNQwk7jPhzJTc2gL7AP4dZQNbgBPQKzE41xb6PwK48rJ2iW552ik3WcyPpdtsDkYCvbHXOFGuMYgQSs';
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Marrom','MM','#6b4226'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Damas','DM','linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)'],['15 anos','XV','linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1'],['Sapatos','SP','#5b4636'],['Acessórios','AC','#a58fb0']];
@@ -401,11 +401,11 @@ const nomeP=a=>String((peca(a.pecaId)||{}).nome||a.pecaNome||a.codigo||'').trim(
 function itemNm(a){const p=peca(a.pecaId);let n=String((p&&p.nome)||a.pecaNome||a.codigo||'').trim();const w=artigo(a)[1];if(norm(n).startsWith(w+' '))n=n.slice(w.length+1);return n}
 function msg(a,tipo){const nm=first(a.cliente),L=loja(),[da0,w0]=artigo(a),it0=itemNm(a),f=falta(a);
  const ex=extrasA(a).map(e=>{const i=exInfo(e),[d2,w2]=artigoCat(i.cat);let n=i.nome;if(norm(n).startsWith(w2+' '))n=n.slice(w2.length+1);return{d2,w2,n,cod:i.cod}});
- const da=ex.length?'':da0,it=ex.length?listaPt([`${da0} ${it0}`,...ex.map(e=>`${e.d2} ${e.n}`)]):it0,w=ex.length?'':w0,itc=ex.length?listaPt([`${w0} ${it0} (${codA(a)})`,...ex.map(e=>`${e.w2} ${e.n} (${e.cod})`)]):`${w0} ${it0} (${codA(a)})`;const fl=f>0?` Falta pagar ${brl(f)}.`:'';const pix=String(S.config.pix||'').trim();
+ const da=ex.length?'':da0,it=ex.length?listaPt([`${da0} ${it0}`,...ex.map(e=>`${e.d2} ${e.n}`)]):it0,w=ex.length?'':w0,itc=ex.length?listaPt([`${w0} ${it0} (${codA(a)})`,...ex.map(e=>`${e.w2} ${e.n} (${e.cod})`)]):`${w0} ${it0} (${codA(a)})`;const fl=f>0?` Falta pagar ${brl(f)}.`:'',acs=a.acesDia?' No dia, você escolhe a bolsa, a joia e o sapato aqui na loja.':'',ctl=ctLinkA(a),ctm=ctl?` Contrato para assinar: ${ctl}`:'';const pix=String(S.config.pix||'').trim();
  switch(tipo){
- case'confirmar':return`Oi, ${nm}! Sua reserva na ${L} está confirmada: ${itc}.${isD(a.ajuste)&&!a.ajusteFeito?` Ajuste: ${curto(a.ajuste)}${ajHoraOk(a)?' às '+a.ajusteHora:''}.`:''} Retirada: ${curto(a.retirada)}.${isD(a.uso)?` Festa: ${curto(a.uso)}.`:''} Devolução: ${curto(a.devolucao)}. Valor: ${brl(a.valor)}. Pago: ${brl(a.pago)}.${fl} Qualquer dúvida é só chamar!`;
+ case'confirmar':return`Oi, ${nm}! Sua reserva na ${L} está confirmada: ${itc}.${isD(a.ajuste)&&!a.ajusteFeito?` Ajuste: ${curto(a.ajuste)}${ajHoraOk(a)?' às '+a.ajusteHora:''}.`:''} Retirada: ${curto(a.retirada)}.${isD(a.uso)?` Festa: ${curto(a.uso)}.`:''} Devolução: ${curto(a.devolucao)}. Valor: ${brl(a.valor)}. Pago: ${brl(a.pago)}.${fl}${acs}${ctm} Qualquer dúvida é só chamar!`;
  case'ajuste':return`Oi, ${nm}! Aqui é da ${L}. Lembrando do ajuste ${da0} ${it0} no dia ${dm(a.ajuste)}${ajHoraOk(a)?' às '+a.ajusteHora:''}. Até lá!`;
- case'retirada':return`Oi, ${nm}! Aqui é da ${L}. Lembrando da retirada ${(da+' '+it).trim()} no dia ${dm(a.retirada)}.${fl} Até lá!`;
+ case'retirada':return`Oi, ${nm}! Aqui é da ${L}. Lembrando da retirada ${(da+' '+it).trim()} no dia ${dm(a.retirada)}.${fl}${acs}${ctm} Até lá!`;
  case'devolucao':return`Oi, ${nm}! Aqui é da ${L}. Lembrando da devolução ${(da+' '+it).trim()} no dia ${dm(a.devolucao)}.${fl} Obrigada!`;
  case'atraso':return`Oi, ${nm}! Aqui é da ${L}. A devolução ${(da+' '+it).trim()} era no dia ${dm(a.devolucao)}. Consegue trazer hoje? Obrigada!`;
  case'cobrar':return`Oi, ${nm}! Aqui é da ${L}. Ficou faltando ${brl(f)} do aluguel ${(da+' '+it).trim()}. Pode acertar pelo Pix?${pix?' Chave: '+pix+'.':''} Obrigada!`;
@@ -497,6 +497,7 @@ function scContrato(p){const a=S.alugueis.find(x=>x.id===p.id);if(!a||!a.contrat
 function scContratos(p){const f=p.f||'ass',n=S.alugueis.filter(semCt).length;
  return`<div class="chips"><button class="chip ${f==='ass'?'on':''}" data-act="seg" data-v="ass">Assinados</button><button class="chip ${f==='falta'?'on':''}" data-act="seg" data-v="falta">Falta assinar${n?' ('+n+')':''}</button></div>
  <input class="search" type="search" placeholder="Buscar cliente, CPF ou código" aria-label="Buscar contrato" data-q value="${esc(p.q||'')}"><div id="lst"></div>`}
+const ctLinkA=a=>a.ctToken&&semCt(a)?CT_PAG+a.ctToken:'',ctVivo=()=>true;
 const semCt=a=>!(a.contrato&&a.contrato.assinadoEm)&&(a.situacao==='Reservado'||a.situacao==='Retirado');
 function lsContratos(p){ctBuscaTodos();const f=p.f||'ass',q=norm(p.q),ok=a=>!q||norm([a.cliente,codA(a),nomeP(a),dig(a.telefone),a.contrato&&a.contrato.nome,a.contrato&&a.contrato.cpf].join(' ')).includes(q);
  if(f==='falta'){const L=S.alugueis.filter(a=>semCt(a)&&ok(a)).sort((x,y)=>String(x.retirada).localeCompare(String(y.retirada)));
@@ -642,6 +643,7 @@ function scInicio(){ctBuscaTodos();const t=hoje(),m=t.slice(0,7),A=S.alugueis,re
  for(const a of A)if(ajVivo(a)&&a.ajuste>t&&a.ajuste<=lim)prox.push({d:a.ajuste,k:'Vem ajustar'+(ajHoraOk(a)?' às '+a.ajusteHora:''),a});
  for(const a of res)if(a.retirada>t&&a.retirada<=lim)prox.push({d:a.retirada,k:'Vem buscar',a});
  for(const a of ret)if(a.devolucao>t&&a.devolucao<=lim)prox.push({d:a.devolucao,k:'Vai devolver',a});
+ const lim3=addD(t,3),antes=res.filter(a=>a.retirada>=t&&a.retirada<=lim3&&((ctVivo()&&semCt(a))||a.acesDia)).sort((x,y)=>String(x.retirada).localeCompare(String(y.retirada)));
  prox.sort((x,y)=>x.d.localeCompare(y.d));let pd='',ph7='';for(const x of prox){if(x.d!==pd){ph7+=`<h4 class="day">${esc(cap(longo(x.d)))}</h4>`;pd=x.d}ph7+=rowA(x.a,x.k)}
  const hr=new Date().getHours(),sd=hr<12?'Bom dia!':hr<18?'Boa tarde!':'Boa noite!';
  const vazio=!S.pecas.length&&!A.length;
@@ -653,6 +655,7 @@ function scInicio(){ctBuscaTodos();const t=hoje(),m=t.slice(0,7),A=S.alugueis,re
  ${vazio?`<div class="acts"><p class="empty" style="text-align:left"><b style="color:var(--ink)">Bem-vinda ao app da ${esc(loja())}!</b><br>Primeiro cadastre as peças, com foto. Depois é só tocar em <b>Novo aluguel</b> sempre que uma cliente fechar.</p>${RO?'':`<button class="btn line" data-go="pform">${ic('cam')} Cadastrar a primeira peça</button>`}</div>`:''}
  <div class="kpis"><button class="kpi" data-go="alugueis" data-f="ativos"><b>${ret.length}</b><span>com clientes agora</span></button><button class="kpi" data-go="alugueis" data-f="ativos"><b>${res.length}</b><span>reservas marcadas</span></button><button class="kpi" data-go="alugueis" data-f="receber"><b>${esc(brl(receber))}</b><span>a receber</span></button><button class="kpi${luc<0?' alert':''}" data-go="resumo"><b>${esc(brl(luc))}</b><span>lucro de ${esc(mesNm(m))}</span></button></div></div><div class="ini-b">
  ${aten.length?`<h3 class="sec red">Precisa de atenção (${aten.length})</h3><div class="list">${aten.map(a=>rowA(a)).join('')}</div>`:''}
+ ${antes.length?`<h3 class="sec">Falta resolver antes da busca (${antes.length})</h3><div class="list">${antes.map(a=>rowA(a,[ctVivo()&&semCt(a)?'Falta assinar o contrato':'',a.acesDia?'Falta escolher os acessórios':''].filter(Boolean).join(' · ')+' · busca '+(a.retirada===t?'hoje':dm(a.retirada)))).join('')}</div>`:''}
  <h3 class="sec">Hoje</h3>${buscam.length||devolvem.length||ajustam.length?`<div class="list">${ajustam.map(a=>rowA(a,(buscam.includes(a)?'Vem ajustar e buscar hoje':'Vem ajustar hoje')+(ajHoraOk(a)?' às '+a.ajusteHora:''))).join('')}${buscam.filter(a=>!ajustam.includes(a)).map(a=>rowA(a,'Vem buscar hoje')).join('')}${devolvem.map(a=>rowA(a,'Devolve hoje')).join('')}</div>`:'<p class="empty">Ninguém vem ajustar, buscar nem devolver hoje.</p>'}
  ${provasHoje().length?`<h3 class="sec">Provas de hoje</h3><div class="list">${provasHoje().map(x=>rowP(x)).join('')}</div>`:''}
  <h3 class="sec">Próximos 7 dias</h3>${ph7?`<div class="list">${ph7}</div>`:'<p class="empty">Nada marcado para os próximos 7 dias.</p>'}
