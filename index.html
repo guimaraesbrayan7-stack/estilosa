@@ -301,7 +301,7 @@ down:'<path d="M12 3.5v12M7 11l5 5 5-5M4 20.5h16"/>',
 cam:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/>',
 chev:'<path d="m9 5 7 7-7 7"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>'};
-const VERSAO='2026-12-06.6';
+const VERSAO='2026-12-06.7';
 const VAPID='BFZD-zAJBNQwk7jPhzJTc2gL7AP4dZQNbgBPQKzE41xb6PwK48rJ2iW552ik3WcyPpdtsDkYCvbHXOFGuMYgQSs';
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Marrom','MM','#6b4226'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Damas','DM','linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)'],['15 anos','XV','linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1'],['Sapatos','SP','#5b4636'],['Acessórios','AC','#a58fb0']];
@@ -467,7 +467,23 @@ const fmtCpf=v=>{const d=dig(v);return d.length===11?d.replace(/(\d{3})(\d{3})(\
 const quandoCt=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 function blocoContrato(a){if(a.situacao==='Cancelado')return'';const c=a.contrato;
  if(c&&c.assinadoEm)return`<h3 class="sec">Contrato</h3><p class="ok">${ic('check')} Assinado por ${esc(c.nome||'')} em ${esc(quandoCt(c.assinadoEm))}</p><div class="acts"><button class="btn line" data-go="contrato" data-id="${esc(a.id)}">Ver o contrato assinado</button></div>`;
- return RO?'':`<h3 class="sec">Contrato</h3><div class="acts"><button class="btn line" data-go="contratoAss" data-id="${esc(a.id)}">${ic('check')} Cliente assinar o contrato aqui no celular</button></div>`}
+ if(RO)return'';const aqui=`<button class="btn line" data-go="contratoAss" data-id="${esc(a.id)}">${ic('check')} Cliente assinar aqui no celular</button>`;
+ if(a.ctToken){ctBusca(a);const L=CT_PAG+a.ctToken,tel=telOk(a.telefone);
+  return`<h3 class="sec">Contrato</h3><p class="hint">Link do contrato pronto. Mande pra cliente: quando ela assinar, o contrato aparece aqui sozinho.</p><div class="acts">${tel?`<a class="btn wa" href="${esc(waL(a.telefone,`Oi, ${first(a.cliente)}! Aqui é da ${loja()}. Segue o contrato do seu aluguel. É só abrir, conferir e assinar com o dedo: ${L}`))}" target="_blank" rel="noopener">${ic('wa')} Mandar o contrato no WhatsApp</a>`:'<p class="hint">Cadastre o WhatsApp da cliente para mandar o link.</p>'}<button class="btn line" data-act="ctCopia">Copiar o link</button><button class="btn line" data-act="ctVer">Ver se ela já assinou</button>${aqui}<button class="btn line" data-act="ctNovo">Fazer um link novo</button></div>`}
+ return`<h3 class="sec">Contrato</h3><div class="acts"><button class="btn gold" data-act="ctLink">${ic('wa')} Mandar o contrato pra cliente assinar no celular dela</button>${aqui}</div>`}
+/* contrato por link: a cliente assina na página do Vesteja; o app traz o assinado para o aluguel */
+const SB_URL='https://xuyiuqkgjrqlfhqdczwz.supabase.co',SB_KEY='sb_publishable_ct0kVg0PXyFoGmS4EVOOcw_Gy8XnbFY',CT_PAG='https://vesteja.pages.dev/contrato/#';
+async function sbRpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'erro '+r.status);return j}
+const CT_VISTO={},CT_INDO=new Set();
+async function ctBusca(a,forca){const tk=a&&a.ctToken;if(!tk||(a.contrato&&a.contrato.assinadoEm)||RO||!navigator.onLine||CT_INDO.has(tk))return false;
+ if(!forca&&Date.now()-(CT_VISTO[tk]||0)<30000)return false;CT_VISTO[tk]=Date.now();CT_INDO.add(tk);
+ try{const c=await sbRpc('contrato_ver',{p_token:tk});if(!c||!c.assinado_em)return false;
+  const blob=await (await fetch(c.assinatura)).blob(),{id}=await AS.upload(blob),d=c.dados_cliente||{},t=v=>String(v||'').trim();
+  const b=S.alugueis.find(x=>x.id===a.id);if(!b||(b.contrato&&b.contrato.assinadoEm))return true;
+  await upd('alugueis',a.id,{contrato:{texto:c.texto,assinadoEm:c.assinado_em,nome:t(c.nome_assinou),cpf:dig(c.cpf),dados:{rg:t(d.rg),nasc:t(d.nasc),end:t(d.end),bai:t(d.bai),cid:t(d.cid),cep:t(d.cep)},assinatura:id,aparelho:'link'},atualizadoEm:agora()});
+  toast('Contrato de '+(first(c.nome_assinou)||'cliente')+' assinado e guardado!');render(true);return true}
+ catch(e){return false}finally{CT_INDO.delete(tk)}}
+function ctBuscaTodos(){for(const a of S.alugueis)if(a.ctToken&&!(a.contrato&&a.contrato.assinadoEm))ctBusca(a)}
 function scContrato(p){const a=S.alugueis.find(x=>x.id===p.id);if(!a||!a.contrato)return gone('Esse contrato não existe mais.');const c=a.contrato,d=c.dados||{};
  const L=[['CPF',fmtCpf(c.cpf)],['RG',d.rg],['Nascimento',d.nasc],['Endereço',d.end],['Bairro',d.bai],['Cidade',d.cid],['CEP',d.cep]].filter(z=>z[1]);
  return`<div class="ctdoc">${esc(c.texto)}</div><p class="ok">${ic('check')} Assinado por ${esc(c.nome||'')} em ${esc(quandoCt(c.assinadoEm))}</p>
@@ -478,9 +494,9 @@ function scContratos(p){const f=p.f||'ass',n=S.alugueis.filter(semCt).length;
  return`<div class="chips"><button class="chip ${f==='ass'?'on':''}" data-act="seg" data-v="ass">Assinados</button><button class="chip ${f==='falta'?'on':''}" data-act="seg" data-v="falta">Falta assinar${n?' ('+n+')':''}</button></div>
  <input class="search" type="search" placeholder="Buscar cliente, CPF ou código" aria-label="Buscar contrato" data-q value="${esc(p.q||'')}"><div id="lst"></div>`}
 const semCt=a=>!(a.contrato&&a.contrato.assinadoEm)&&(a.situacao==='Reservado'||a.situacao==='Retirado');
-function lsContratos(p){const f=p.f||'ass',q=norm(p.q),ok=a=>!q||norm([a.cliente,codA(a),nomeP(a),dig(a.telefone),a.contrato&&a.contrato.nome,a.contrato&&a.contrato.cpf].join(' ')).includes(q);
+function lsContratos(p){ctBuscaTodos();const f=p.f||'ass',q=norm(p.q),ok=a=>!q||norm([a.cliente,codA(a),nomeP(a),dig(a.telefone),a.contrato&&a.contrato.nome,a.contrato&&a.contrato.cpf].join(' ')).includes(q);
  if(f==='falta'){const L=S.alugueis.filter(a=>semCt(a)&&ok(a)).sort((x,y)=>String(x.retirada).localeCompare(String(y.retirada)));
-  return L.length?`<p class="hint">Aluguéis em andamento sem contrato. Toque para abrir e a cliente assinar.</p><div class="list">${L.map(a=>rowA(a,'Sem contrato')).join('')}</div>`:`<p class="empty">${q?'Nada encontrado com essa busca.':'Todos os aluguéis em andamento já têm contrato assinado.'}</p>`}
+  return L.length?`<p class="hint">Aluguéis em andamento sem contrato. Toque para abrir e a cliente assinar.</p><div class="list">${L.map(a=>rowA(a,a.ctToken?'Esperando a cliente assinar':'Sem contrato')).join('')}</div>`:`<p class="empty">${q?'Nada encontrado com essa busca.':'Todos os aluguéis em andamento já têm contrato assinado.'}</p>`}
  const L=S.alugueis.filter(a=>a.contrato&&a.contrato.assinadoEm&&ok(a)).sort((x,y)=>String(y.contrato.assinadoEm).localeCompare(String(x.contrato.assinadoEm)));
  if(!L.length)return`<p class="empty">${q?'Nenhum contrato com essa busca.':'Os contratos assinados aparecem aqui. Para fazer um, abra o aluguel e toque em Cliente assinar o contrato.'}</p>`;
  return`<div class="list">${L.map(a=>{const p0=peca(a.pecaId);return`<button class="ar" data-go="contrato" data-id="${esc(a.id)}">${ph(p0||{categoria:a.categoria})}<span class="tx"><span class="k">Assinado em ${esc(quandoCt(a.contrato.assinadoEm))}</span><b>${esc(a.contrato.nome||a.cliente||'Sem nome')}</b><small>${esc(codA(a))} · ${esc(nomeP(a))}</small><small>Busca ${esc(curto(a.retirada))} · devolve ${esc(curto(a.devolucao))}</small><span class="pl"><span class="pill ${SITC[a.situacao]||''}">${esc(a.situacao||'')}</span></span></span></button>`}).join('')}</div>`}
@@ -616,7 +632,7 @@ const scrollErr=()=>setTimeout(()=>{const e=$('.err');e&&e.scrollIntoView({block
 const val=(D,k)=>esc(D[k]??'');
 
 /* ---------- INÍCIO ---------- */
-function scInicio(){const t=hoje(),m=t.slice(0,7),A=S.alugueis,ret=A.filter(a=>a.situacao==='Retirado'),res=A.filter(a=>a.situacao==='Reservado');
+function scInicio(){ctBuscaTodos();const t=hoje(),m=t.slice(0,7),A=S.alugueis,ret=A.filter(a=>a.situacao==='Retirado'),res=A.filter(a=>a.situacao==='Reservado');
  const receber=r2(A.reduce((s,a)=>s+falta(a),0)),luc=r2(fat(m).f-desp(m)),aten=A.filter(serio).sort(byNext);
  const buscam=res.filter(a=>a.retirada===t),devolvem=ret.filter(a=>a.devolucao===t),ajustam=A.filter(a=>ajVivo(a)&&a.ajuste===t).sort((u,v)=>String(u.ajusteHora).localeCompare(String(v.ajusteHora))),lim=addD(t,7),prox=[];
  for(const a of A)if(ajVivo(a)&&a.ajuste>t&&a.ajuste<=lim)prox.push({d:a.ajuste,k:'Vem ajustar'+(ajHoraOk(a)?' às '+a.ajusteHora:''),a});
@@ -1062,6 +1078,15 @@ const mudar=async(a,campos,txt)=>{const prev=strip(a);if(await upd('alugueis',a.
 const ACT={
  imprimir:()=>print(),
  limpaAss:()=>{const cv=document.getElementById('cvass');if(!cv)return;cv.width=0;ctCanvas()},
+ ctLink:async b=>{const a=curA();if(!a||b.disabled)return;if(!navigator.onLine){toast('Precisa de internet para fazer o link.');return}
+  b.disabled=true;b.textContent='Preparando…';
+  try{let ch=S.config.ctChave;if(!ch||ch.length<32){const r=new Uint8Array(24);crypto.getRandomValues(r);ch=[...r].map(x=>x.toString(16).padStart(2,'0')).join('');if(!(await put('config','loja',Object.assign({},S.config,{ctChave:ch}))))throw 0}
+   const tk=await sbRpc('contrato_criar_estilosa',{p_chave:ch,p_aluguel:a.id,p_texto:textoContrato(a)});if(!tk)throw 0;
+   await upd('alugueis',a.id,{ctToken:tk,atualizadoEm:agora()});toast('Link pronto! Agora mande pra cliente.');render(true)}
+  catch(e){b.disabled=false;b.textContent='Mandar o contrato pra cliente assinar no celular dela';toast('Não consegui fazer o link. Confira a internet e tente de novo.')}},
+ ctCopia:async()=>{const a=curA();if(!a||!a.ctToken)return;try{await navigator.clipboard.writeText(CT_PAG+a.ctToken);toast('Link copiado')}catch(e){toast(CT_PAG+a.ctToken)}},
+ ctVer:async b=>{const a=curA();if(!a)return;b.disabled=true;b.textContent='Conferindo…';const ok=await ctBusca(a,1);if(!ok){b.disabled=false;b.textContent='Ver se ela já assinou';toast(navigator.onLine?'Ela ainda não assinou.':'Sem internet agora.')}},
+ ctNovo:async()=>{const a=curA();if(!a)return;if(!(await ask({t:'Fazer um link novo?',txt:'O link antigo para de valer aqui. Use se você mudou o aluguel e quer mandar o contrato atualizado.',ok:'Fazer link novo',no:'Não'})))return;await upd('alugueis',a.id,{ctToken:'',atualizadoEm:agora()});render(true)},
  assinarCt:async b=>{const p=P(),D=p.D,a=curA(),er=document.getElementById('cterr');if(!a||b.disabled)return;const falha=t=>{er.innerHTML=`<p class="warn">${esc(t)}</p>`;er.scrollIntoView({block:'center'})};er.innerHTML='';
   if(String(D.nm||'').trim().split(/\s+/).length<2)return falha('Escreva o nome completo da cliente.');
   if(dig(D.cpf).length!==11)return falha('Escreva o CPF (11 números).');
