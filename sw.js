@@ -1,6 +1,6 @@
 // Estilosa · Aluguéis — guarda o app no celular para abrir rápido e sem internet.
 // Os dados NÃO passam por aqui: ficam no próprio app e no repositório estilosa-dados do GitHub.
-const V = 'estilosa-v20';
+const V = 'estilosa-v21';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/badge-96.png'];
 
 self.addEventListener('install', e => {
