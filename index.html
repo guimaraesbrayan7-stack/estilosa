@@ -223,6 +223,8 @@ input::placeholder,textarea::placeholder{color:#8a7f6d}
 .sh h3{font-size:25px;margin-bottom:8px}
 .sh p{margin:6px 0;color:var(--mut)}
 .shb{display:flex;gap:10px;margin-top:18px}.shb .btn{flex:1}
+.nfl{display:grid;gap:8px;margin:12px 0 16px}.nfr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.nfr span{grid-column:1;font-size:13px;color:var(--mut);font-weight:700}.nfr b{grid-column:1;font-weight:700;word-break:break-word}.nfr .btn{grid-column:2;grid-row:1/3;min-height:38px;padding:6px 12px}
+.sh>a.btn{width:100%}
 #toast{position:fixed;left:50%;bottom:calc(86px + var(--sb));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:30;display:flex;gap:14px;align-items:center;background:#f4e8cf;color:#1b1307;border-radius:14px;padding:12px 16px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.55);transition:opacity .25s,transform .25s;width:max-content;max-width:calc(100vw - 28px)}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #toast button{border:0;background:#1b1307;color:var(--gold2);border-radius:10px;padding:8px 14px;font-weight:800;min-height:44px;flex:none}
@@ -303,7 +305,7 @@ img:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10"
 cam:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/>',
 chev:'<path d="m9 5 7 7-7 7"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>'};
-const VERSAO='2026-12-07.2';
+const VERSAO='2026-12-07.3';
 const VAPID='BFZD-zAJBNQwk7jPhzJTc2gL7AP4dZQNbgBPQKzE41xb6PwK48rJ2iW552ik3WcyPpdtsDkYCvbHXOFGuMYgQSs';
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Marrom','MM','#6b4226'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Damas','DM','linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)'],['15 anos','XV','linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1'],['Sapatos','SP','#5b4636'],['Acessórios','AC','#a58fb0']];
@@ -469,6 +471,21 @@ function ctItens(a){const x=peca(a.pecaId),L=[{t:(codA(a)+' '+nomeP(a)).trim(),c
  const V=L.filter(z=>!ACESS.includes(z.c)).map(z=>z.t).join(', '),A=L.filter(z=>ACESS.includes(z.c)).map(z=>z.t).join(', '),dia=escDia(a).length>0,Ad=[A,dia?`${escTxt(a)} a escolher no dia da busca do vestido`:''].filter(Boolean).join('; ');
  const objeto=!V?`1.1. Locação de: ${A}.`:A||dia?`1.1. Vestido: ${V}.\n1.2. Acessórios (opcionais): ${Ad}. A CONTRATANTE pode ${A?'trocar os acessórios por outros':'escolher os acessórios'} até a retirada, combinando com a CONTRATADA.`:`1.1. Vestido: ${V}.`;
  return{objeto,vestido:V||'—',acessorios:Ad||'nenhum'}}
+/* ---------- nota fiscal (NFS-e de locação): o app prepara, a loja emite no emissor grátis do governo ---------- */
+const NF_EMISSOR='https://www.nfse.gov.br/EmissorNacional';
+const dBR=d=>isD(d)?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+function nfDados(a){const c=ctItens(a),it=[c.vestido!=='—'?'vestido '+c.vestido:'',c.acessorios!=='nenhum'?'acessórios: '+c.acessorios:''].filter(Boolean).join('; ');
+ return[['Nome da cliente',a.cliente||''],['CPF',dig(a.cpf)?fmtCpf(a.cpf):''],['CEP',dig(a.cep)?fmtCep(a.cep):''],['Endereço',String(a.endereco||'').trim()],['Bairro',String(a.bairro||'').trim()],['Cidade',String(a.cidade||'').trim()],
+  ['Código do serviço','99.04.01 (locação de bens móveis)'],['Descrição',`Locação de roupa de festa: ${it}. Período: ${dBR(a.retirada)} a ${dBR(a.devolucao)}.`],['Valor',num(a.valor).toFixed(2).replace('.',',')]]}
+function notaSheet(a){const L=nfDados(a),falta=L.filter(([k,v])=>!v&&['Nome da cliente','CPF','Endereço','Cidade'].includes(k)).map(x=>x[0]);
+ const o=sheet(`<h3>Nota fiscal do aluguel</h3><p class="hint">Abra o emissor do governo, entre com a conta da loja e copie cada dado daqui. É grátis.</p>
+ ${falta.length?`<p class="warn">Falta ${esc(falta.join(', '))} da cliente. Toque em Editar este aluguel para completar.</p>`:''}
+ <div class="nfl">${L.map(([k,v],i)=>`<div class="nfr"><span>${esc(k)}</span><b>${v?esc(v):'—'}</b>${v?`<button class="btn line sm" data-cp="${i}">Copiar</button>`:''}</div>`).join('')}</div>
+ <a class="btn gold" href="${NF_EMISSOR}" target="_blank" rel="noopener">Abrir o emissor do governo</a>
+ ${RO?'':`<label class="f" style="margin-top:14px"><span>Depois de emitir, escreva o número da nota</span><input id="nfn" inputmode="numeric" value="${esc((a.nf&&a.nf.num)||'')}" placeholder="Ex.: 123"></label>`}
+ <div class="shb"><button class="btn line" data-r="0">Fechar</button>${RO?'':`<button class="btn gold" data-r="1">Marcar nota emitida</button>`}</div>`);
+ o.addEventListener('click',async e=>{const c=e.target.closest('[data-cp]');if(c){const[k,v0]=L[+c.dataset.cp],v=k==='CPF'||k==='CEP'?dig(v0):k==='Código do serviço'?v0.split(' ')[0]:v0;try{await navigator.clipboard.writeText(v);toast('Copiado')}catch(er){toast(v)}return}
+  const b=e.target.closest('[data-r]');if(!b&&e.target!==o)return;o.remove();if(b&&b.dataset.r==='1'){const n=String(o.querySelector('#nfn').value||'').trim();await mudar(a,{nf:{num:n,em:agora()}},'Nota fiscal marcada como emitida')}})}
 function textoContrato(a){const tpl=String(S.config.contrato||'').trim()||CONTRATO_PADRAO,ex=extrasA(a).map(e=>{const i=exInfo(e);return i.cod+' '+i.nome});
  const v={loja:loja(),cliente:a.cliente||'',telefone:a.telefone?telFmt(a.telefone):'',pecas:[codA(a)+' '+nomeP(a),...ex].map(z=>z.trim()).join(', '),...ctItens(a),retirada:isD(a.retirada)?longo(a.retirada):'—',uso:isD(a.uso)?longo(a.uso):'—',devolucao:isD(a.devolucao)?longo(a.devolucao):'—',valor:brl(a.valor),pago:brl(a.pago),falta:brl(falta(a)),hoje:new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})};
  const ps=[peca(a.pecaId),...extrasA(a).map(e=>peca(e.pecaId))].filter(Boolean);v.reposicao=ps.length&&ps.every(x=>num(x.venda)>0)?brl(ps.reduce((t,x)=>t+num(x.venda),0)):'valor de mercado da(s) peça(s)';
@@ -700,7 +717,7 @@ function scAluguel(p){const a=S.alugueis.find(x=>x.id===p.id);if(!a)return gone(
  if(s==='Reservado')acts=`${RO?'':`<button class="btn gold big" data-act="buscou">${ic('check')} Cliente buscou a peça</button>`}${ajVivo(a)?`${W('ajuste','Lembrar o ajuste')}${RO?'':`<button class="btn line" data-act="ajusteOk">${ic('check')} Ajuste feito</button>`}`:''}${W('retirada','Lembrar a retirada',ajVivo(a)?'wal':'wa')}${W('confirmar','Mandar confirmação da reserva','wal')}`;
  else if(s==='Retirado')acts=`${RO?'':`<button class="btn gold big" data-act="devolveu">${ic('check')} Cliente devolveu a peça</button>`}${a.devolucao<t?W('atraso','Avisar que atrasou'):''}${W('devolucao','Lembrar a devolução',a.devolucao<t?'wal':'wa')}`;
  else if(s==='Devolvido')acts=f>0?W('cobrar','Cobrar o que falta'):W('agradecer','Agradecer a cliente');
- const pagBtn=!RO&&f>0&&s!=='Cancelado'?`<button class="btn line" data-act="pagar">${ic('cash')} Receber pagamento</button>`:'';
+ const pagBtn=(!RO&&f>0&&s!=='Cancelado'?`<button class="btn line" data-act="pagar">${ic('cash')} Receber pagamento</button>`:'')+(s!=='Cancelado'&&num(a.valor)>0?`<button class="btn line" data-act="nota">${a.nf?'Nota fiscal emitida'+(a.nf.num?' nº '+esc(a.nf.num):'')+' ✓':'Emitir nota fiscal'}</button>`:'');
  const hist=Array.isArray(a.pagamentos)?a.pagamentos.filter(z=>z&&num(z.valor)):[];
  return`${p.novo?`<p class="ok">${ic('check')} Aluguel salvo!</p>`:''}
  <div class="dh"><button class="lnk" data-go="peca" data-id="${esc(a.pecaId)}" aria-label="Ver a peça">${ph(x||{categoria:a.categoria})}</button><div><h2>${esc(a.cliente||'Sem nome')}</h2><p class="tel">${a.telefone?esc(telFmt(a.telefone)):'Sem WhatsApp'}</p>${endCli(a).map(z=>`<p class="tel">${esc(z)}</p>`).join('')}<div class="pl"><span class="pill ${SITC[s]||''}">${esc(s)}</span>${al.map(z=>`<span class="pill a-${z.c}">${esc(z.t)}</span>`).join('')}</div></div></div>
@@ -1153,6 +1170,7 @@ const ACT={
   if(f>0){const ok=await ask({t:'Ela pagou o resto agora?',txt:`Falta ${brl(f)}.`,ok:'Sim, recebi',no:'Não, paga depois'});if(ok){const r=await pagSheet(a,f,'Quanto ela pagou?');if(r)Object.assign(campos,{pago:r2(num(a.pago)+r.v),pagamento:r.forma,pagamentos:[...(a.pagamentos||[]),{data:hoje(),valor:r.v,forma:r.forma}].slice(-60)})}}
   if(await upd('alugueis',a.id,Object.assign({atualizadoEm:agora()},campos)))toast('Pronto: peça com a cliente',async()=>{if(await put('alugueis',a.id,prev))toast('Desfeito')})},
  semAjuste:()=>{const p=P();p.D.ajuste='';p.D.ajusteHora='';p.dirty=1;render(true)},
+ nota:()=>{const a=curA();if(a)notaSheet(a)},
  ajusteOk:async()=>{const a=curA();if(a)await mudar(a,{ajusteFeito:true},'Ajuste marcado como feito')},
  devolveu:async()=>{const a=curA();if(!a)return;if(extrasA(a).length&&!(await ask({t:'Voltou tudo?',txt:'Confira se ela devolveu: '+listaPt([codA(a)+' '+nomeP(a),...extrasA(a).map(e=>{const i=exInfo(e);return i.cod+' '+i.nome})])+'.',ok:'Sim, voltou tudo',no:'Ainda não'})))return;await mudar(a,{situacao:'Devolvido'},falta(a)>0?`Devolvida. Ainda falta ${brl(falta(a))}`:'Pronto: peça devolvida')},
  desfazDev:async()=>{const a=curA();if(a)await mudar(a,{situacao:'Retirado'},'Voltou para Retirado')},
