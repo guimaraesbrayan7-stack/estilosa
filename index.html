@@ -305,7 +305,7 @@ img:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10"
 cam:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/>',
 chev:'<path d="m9 5 7 7-7 7"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>'};
-const VERSAO='2026-12-07.5';
+const VERSAO='2026-12-07.6';
 const VAPID='BFZD-zAJBNQwk7jPhzJTc2gL7AP4dZQNbgBPQKzE41xb6PwK48rJ2iW552ik3WcyPpdtsDkYCvbHXOFGuMYgQSs';
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Marrom','MM','#6b4226'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Damas','DM','linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)'],['15 anos','XV','linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1'],['Sapatos','SP','#5b4636'],['Acessórios','AC','#a58fb0']];
@@ -881,9 +881,17 @@ async function checaFoto(p,file){p.D.fh=null;p.dupF=[];try{const h=await fotoHas
 async function checaLote(p){const L=p.D.arqs;for(const a of L)if(!a.fh&&a.thumb){try{a.fh=await fotoHash(a.thumb)}catch(e){a.fh=[]}}
  try{await fhFaltando()}catch(e){}let mudou=0;L.forEach((a,i)=>{const d=fotoRepetida(a.fh),dl=L.slice(0,i).some(b=>fotoIgual(a.fh,b.fh));if(d.length!==(a.dup||[]).length||dl!==!!a.dupL)mudou=1;a.dup=d;a.dupL=dl});if(mudou&&cur().p===p)render(true)}
 function dupAviso(p){const L=p.dupF||[];return L.length?`<div class="warn">Essa foto parece com ${L.length>1?'as peças':'a peça'} ${esc(listaP(L))}. Confira se ela já não está cadastrada.<div>${L.slice(0,3).map(x=>`<button class="txtbtn" data-go="peca" data-id="${esc(x.id)}">Ver a ${esc(x.codigo||'peça')}</button>`).join(' ')}</div></div>`:''}
-async function compress(file,M=1400,q=.82){const u=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
- const k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*k)),h=Math.max(1,Math.round(img.naturalHeight*k));
- const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw new Error('blob');return b}finally{URL.revokeObjectURL(u)}}
+/* Deixa a foto leve antes de enviar: no máximo 1200 px no lado maior e uns 200 KB.
+   Diminui em passos (fica mais nítida), põe fundo branco (PNG transparente não fica preto)
+   e libera a memória do celular no fim (importante em "Várias fotos"). */
+async function compress(file,M=1200,q=.8,alvo=200000){const u=URL.createObjectURL(file),cs=[];try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+ const W=img.naturalWidth,H=img.naturalHeight;if(!W||!H)throw new Error('img');const k=Math.min(1,M/Math.max(W,H)),w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+ const tela=(a,b)=>{const c=document.createElement('canvas');c.width=a;c.height=b;cs.push(c);return c};let src=img,sw=W,sh=H;
+ while(sw>w*2&&sh>h*2){const t=tela(Math.round(sw/2),Math.round(sh/2)),x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,t.width,t.height);src=t;sw=t.width;sh=t.height}
+ const c=tela(w,h),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);
+ const enc=qq=>new Promise(r=>c.toBlob(r,'image/jpeg',qq));let b=await enc(q);if(!b)throw new Error('blob');
+ while(b.size>alvo&&q>.6){q=Math.round((q-.08)*100)/100;const n=await enc(q);if(!n)break;b=n}return b}
+ finally{URL.revokeObjectURL(u);for(const c of cs){c.width=0;c.height=0}}}
 
 /* ---------- RESUMO ---------- */
 function scResumo(p){const m=p.m||hoje().slice(0,7),y=m.slice(0,4),F=fat(m),d=desp(m),l=r2(F.f-d),A=S.alugueis,t=hoje(),lim=addD(t,7);
