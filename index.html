@@ -1518,7 +1518,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.ov'))return;const g=
  const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act]){e.preventDefault();ACT[b.dataset.act](b)}});
 document.addEventListener('input',e=>{const el=e.target;if(el.closest('.ov'))return;const p=cur().p;
  if(el.matches('[data-q]')){p.q=el.value;lst();return}
- if(el.matches('[data-ord]')){guarda('vesteja.ordPecas',el.value);lst();return}
+ if(el.matches('[data-ord]')){guarda('estilosa.ordPecas',el.value);lst();return}
  const k=el.dataset.k;if(!k||!p.D||el.type==='date')return;p.D[k]=el.type==='checkbox'?el.checked:el.value;p.dirty=1;
  if(k==='codigo')p.D.ct=1;if(k==='cliente'){const s=$('#sug');if(s)s.innerHTML=sugHtml(el.value)}if(el.type==='checkbox')render(true)});
 document.addEventListener('change',e=>{const el=e.target;if(el.closest('.ov'))return;const p=cur().p;if(!p.D)return;
