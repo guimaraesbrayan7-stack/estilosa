@@ -294,8 +294,34 @@ body.isform #toast{bottom:104px}
 .ctpad{position:relative;background:#fff;border-radius:14px;height:190px;touch-action:none;overflow:hidden}.ctpad canvas{width:100%;height:100%;display:block;touch-action:none}.ctpad small{position:absolute;left:12px;bottom:8px;color:#999;pointer-events:none}
 .ctok{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-weight:700}.ctok input{width:24px;height:24px;flex:none}
 .ctass{background:#fff;border-radius:12px;padding:8px;margin-top:10px}.ctass img{max-width:100%;height:auto;display:block}
+.impp{margin:6px 0 14px;padding-left:22px;line-height:1.5}.impp li{margin:4px 0}
 .ctlimpa{background:none;border:0;color:var(--mut);text-decoration:underline;padding:6px 0;font:inherit;font-weight:600}
 @media print{body{background:#fff!important;color:#000!important}.top,.nav,.noprint,#toast,#upd{display:none!important}.ctdoc{background:#fff;border:0;color:#000;padding:0}.ok{background:#fff;color:#000}}
+/* impressão do contrato (impressora térmica AiYin A4L, papel em rolo de 8,27"): só preto no branco, margens curtas, sem enfeites.
+   O tamanho da página (@page) é posto na hora por imprimirDoc(): rolo = 210 mm x altura do conteúdo; A4 = 210 x 297 mm.
+   .ctmedir é uma cópia invisível usada só para medir a altura; ela usa as MESMAS regras do papel. */
+@page{margin:6mm}
+@media print{
+ body::before,body::after,.ov,.ov-out,.festa-fx{display:none!important}
+ :root,html,body{background:#fff!important;color-scheme:light!important;margin:0!important;padding:0!important}
+ main{max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
+ *,*::before,*::after{box-shadow:none!important;text-shadow:none!important;animation:none!important;transition:none!important}
+ .ctprint{color:#000;font:11pt/1.4 Arial,Helvetica,sans-serif}
+ .ctprint .ctdoc{background:#fff!important;border:0!important;border-radius:0;color:#000!important;padding:0;margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+ .ctprint .ok{background:#fff!important;color:#000!important;border:0!important;padding:0;margin:3mm 0 1mm;font-weight:700}
+ .ctprint .ok svg{display:none}
+ .ctprint .ctass{background:#fff!important;border:0;border-radius:0;padding:0;margin:1mm 0}
+ .ctprint .ctass img{max-width:80mm;max-height:32mm;width:auto;filter:grayscale(1) contrast(1.5)}
+ .ctprint .ctdados{margin-top:2mm!important}
+ .ctprint .ctfim{break-inside:avoid;page-break-inside:avoid}
+}
+.ctmedir{position:absolute!important;left:-10000px;top:0;width:198mm;visibility:hidden;pointer-events:none;color:#000;font:11pt/1.4 Arial,Helvetica,sans-serif}
+.ctmedir .ctdoc{background:#fff;border:0;border-radius:0;padding:0;margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.ctmedir .ok{border:0;padding:0;margin:3mm 0 1mm;font-weight:700}
+.ctmedir .ok svg{display:none}
+.ctmedir .ctass{border:0;border-radius:0;padding:0;margin:1mm 0}
+.ctmedir .ctass img{max-width:80mm;max-height:32mm;width:auto}
+.ctmedir .ctdados{margin-top:2mm!important}
 
 /* ---------- movimento: respostas curtas ao toque (some com "reduzir movimento") ---------- */
 :root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.34,1.4,.64,1)}
@@ -638,7 +664,7 @@ img:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10"
 cam:'<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/>',
 chev:'<path d="m9 5 7 7-7 7"/>',cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',bell:'<path d="M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.2a2 2 0 0 0 3.6 0"/>'};
-const VERSAO='2026-12-15.1';
+const VERSAO='2026-12-16.1';
 const VAPID='BFZD-zAJBNQwk7jPhzJTc2gL7AP4dZQNbgBPQKzE41xb6PwK48rJ2iW552ik3WcyPpdtsDkYCvbHXOFGuMYgQSs';
 const ic=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const CATS=[['Preto','PT','#151515'],['Branco','BR','#f4f1ea'],['Nude','ND','#d9b99b'],['Rosa','RS','#f2a7bb'],['Vermelho-Marsalla','VM','#8e1f30'],['Fúcsia','FU','#d4237a'],['Terracota','TC','#c0643c'],['Marrom','MM','#6b4226'],['Amarelo','AM','#efc443'],['Verde','VD','#2e8b57'],['Azul','AZ','#2f5fb3'],['Lilás','LL','#b39ddb'],['Dourado e Prata','DP','linear-gradient(135deg,#d6b25e 50%,#c9ccd1 50%)'],['Estampado','ES','repeating-linear-gradient(45deg,#d6b25e 0 6px,#8e1f30 6px 12px,#2f5fb3 12px 18px)'],['Plus Size','PS','#6b4e9b'],['Damas','DM','linear-gradient(135deg,#f2a7bb 50%,#b39ddb 50%)'],['15 anos','XV','linear-gradient(135deg,#d6b25e 50%,#d4237a 50%)'],['Bolsas','BO','#7a5a3a'],['Jóias','JO','#c9ccd1'],['Sapatos','SP','#5b4636'],['Acessórios','AC','#a58fb0']];
@@ -850,9 +876,9 @@ async function ctBusca(a,forca){const tk=a&&a.ctToken;if(!tk||(a.contrato&&a.con
 function ctBuscaTodos(){for(const a of S.alugueis)if(a.ctToken&&!(a.contrato&&a.contrato.assinadoEm))ctBusca(a)}
 function scContrato(p){const a=S.alugueis.find(x=>x.id===p.id);if(!a||!a.contrato)return gone('Esse contrato não existe mais.');const c=a.contrato,d=c.dados||{};
  const L=[['CPF',fmtCpf(c.cpf)],['RG',d.rg],['Nascimento',d.nasc],['Endereço',d.end],['Bairro',d.bai],['Cidade',d.cid],['CEP',d.cep]].filter(z=>z[1]);
- return`<div class="ctdoc">${esc(c.texto)}</div><p class="ok">${ic('check')} Assinado por ${esc(c.nome||'')} em ${esc(quandoCt(c.assinadoEm))}</p>
+ return`<div class="ctprint" data-ass="${fotoOk(c.assinatura)?1:0}" data-nome="${esc(c.nome||a.cliente||'')}" data-quando="${esc(c.assinadoEm||'')}"><div class="ctdoc">${esc(c.texto)}</div><div class="ctfim"><p class="ok">${ic('check')} Assinado por ${esc(c.nome||'')} em ${esc(quandoCt(c.assinadoEm))}</p>
  ${fotoOk(c.assinatura)?`<div class="ctass">${imgF(c.assinatura,'Assinatura')}</div>`:''}
- ${L.length?`<div class="ctdoc" style="margin-top:12px">${L.map(z=>`<b>${z[0]}:</b> ${esc(z[1])}`).join('\n')}</div>`:''}
+ ${L.length?`<div class="ctdoc ctdados" style="margin-top:12px">${L.map(z=>`<b>${z[0]}:</b> ${esc(z[1])}`).join('\n')}</div>`:''}</div></div>
  <div class="acts noprint"><button class="btn line" data-act="imprimir">${ic('down')} Salvar em PDF ou imprimir</button></div>`}
 function scContratos(p){const f=p.f||'ass',n=S.alugueis.filter(semCt).length;
  return`<div class="chips"><button class="chip ${f==='ass'?'on':''}" data-act="seg" data-v="ass">Assinados</button><button class="chip ${f==='falta'?'on':''}" data-act="seg" data-v="falta">Falta assinar${n?' ('+n+')':''}</button></div>
@@ -1576,8 +1602,42 @@ var ABA='inicio';function acende(){const t=ABA==='resumo'&&document.body.classLi
 const P=()=>cur().p;let ALVO='';const curA=()=>S.alugueis.find(a=>a.id===(ALVO||P().id||P().sel));
 
 const mudar=async(a,campos,txt)=>{const prev=strip(a);if(await upd('alugueis',a.id,Object.assign({atualizadoEm:agora()},campos)))toast(txt,async()=>{if(await put('alugueis',a.id,prev))toast('Desfeito')})};
+/* ---------- impressão do contrato (AiYin A4L: térmica, papel em rolo de 8,27" = 210 mm) ----------
+   1) espera a assinatura carregar de verdade (nunca imprime sem ela); 2) mostra uma ajuda curta;
+   3) põe o tamanho da página: "rolo" = 210 mm de largura x altura do conteúdo (uma página só, sem sobra);
+   "a4" = folhas A4 comuns; 4) dá nome ao PDF pelo título e volta o título depois. Não grava nada. */
+const K_IMP='estilosa.impModo',MM=96/25.4,IMP_MARG=6,IMP_MAX=3000;
+const impModo=()=>{try{return localStorage.getItem(K_IMP)==='a4'?'a4':'rolo'}catch(e){return'rolo'}};
+async function esperaAssinatura(doc,ms=20000){if(doc.dataset.ass!=='1')return true;const fim=Date.now()+ms;let avisou=0;
+ for(;;){const img=doc.querySelector('.ctass img');if(!img)return false;if(img.classList.contains('broken'))return false;
+  if(img.loading==='lazy')img.loading='eager';if(!img.getAttribute('src')&&GHM())fotosGh();
+  if(img.getAttribute('src')&&img.complete&&img.naturalWidth>0){try{await img.decode()}catch(e){}return img.naturalWidth>0}
+  if(Date.now()>fim)return false;if(!avisou&&Date.now()>fim-ms+500){avisou=1;toast('Carregando a assinatura…')}
+  await new Promise(r=>setTimeout(r,200))}}
+function alturaRolo(doc){const cl=doc.cloneNode(true);cl.className='ctmedir';cl.removeAttribute('data-ass');document.body.appendChild(cl);
+ const h=cl.getBoundingClientRect().height;cl.remove();return Math.ceil(h/MM+IMP_MARG*2+8)}
+function pagina(modo,doc){let css;if(modo==='rolo'){const h=alturaRolo(doc);css=h>IMP_MAX||!(h>0)?null:`@page{size:210mm ${Math.max(h,60)}mm;margin:${IMP_MARG}mm}`;if(!css)modo='a4'}
+ if(modo==='a4')css=`@page{size:210mm 297mm;margin:${IMP_MARG}mm}`;
+ let st=document.getElementById('pgsz');if(!st){st=document.createElement('style');st.id='pgsz';document.head.appendChild(st)}st.textContent=css;return modo}
+function impAjuda(){const and=/Android/i.test(navigator.userAgent),m=impModo();
+ const passos=and?`<ol class="impp"><li>Toque em <b>Imprimir</b> e escolha <b>Salvar como PDF</b>.</li><li>Abra o app <b>AiYin</b>, importe esse PDF e escolha a impressora <b>A4L</b> (Bluetooth).</li><li>No app, deixe <b>papel em rolo</b> e imprima só de um lado.</li></ol>`
+  :`<ol class="impp"><li>Na janela de impressão, escolha a impressora <b>AiYin</b> (precisa do driver dela instalado, pelo cabo USB).</li><li>Deixe <b>Frente e verso desligado</b>, escala <b>100%</b> (ou Padrão) e margens <b>Padrão</b>.</li><li>Ou escolha <b>Salvar como PDF</b> para guardar.</li></ol>`;
+ return new Promise(res=>{const o=sheet(`<h3>Imprimir o contrato</h3>${passos}<div class="chips wrap" role="group" aria-label="Papel"><button class="chip ${m==='rolo'?'on':''}" data-im="rolo">Rolo contínuo (gasta menos papel)</button><button class="chip ${m==='a4'?'on':''}" data-im="a4">Folhas A4</button></div><div class="shb"><button class="btn line" data-r="0">Cancelar</button><button class="btn gold" data-r="1">Imprimir</button></div>`);o._done=()=>res(null);
+  o.addEventListener('click',e=>{const c=e.target.closest('[data-im]');if(c){try{localStorage.setItem(K_IMP,c.dataset.im)}catch(er){}o.querySelectorAll('[data-im]').forEach(x=>x.classList.toggle('on',x===c));return}
+   const b=e.target.closest('[data-r]');if(b||e.target===o){o._done=null;o.remove();res(b&&b.dataset.r==='1'?impModo():null)}})})}
+let IMP_ANDA=false;
+async function imprimirDoc(){const doc=document.querySelector('.ctprint');if(!doc){print();return}if(IMP_ANDA)return;IMP_ANDA=true;
+ try{if(!await esperaAssinatura(doc)){sheet(`<h3>A assinatura não carregou</h3><p>Para não sair um contrato sem assinatura, a impressão não foi aberta. Confira a internet e tente de novo.</p><div class="shb"><button class="btn gold" data-r="0">Entendi</button></div>`).addEventListener('click',function(e){if(e.target===this||e.target.closest('[data-r]'))this.remove()});return}
+  const modo=await impAjuda();if(!modo)return;
+  await new Promise(r=>setTimeout(r,260));/* espera a janela de ajuda sumir */
+  if(!document.body.contains(doc)||!await esperaAssinatura(doc,5000))return;
+  pagina(modo,doc);const t0=document.title,dt=String(doc.dataset.quando||'').slice(0,10),nm=String(doc.dataset.nome||'').trim();
+  document.title=['Contrato',nm,dt].filter(Boolean).join(' - ');
+  let feito=0;const volta=()=>{if(feito)return;feito=1;document.title=t0;const st=document.getElementById('pgsz');if(st)st.textContent=''};
+  addEventListener('afterprint',volta,{once:true});setTimeout(()=>addEventListener('focus',volta,{once:true}),1000);print()}
+ finally{IMP_ANDA=false}}
 const ACT={
- imprimir:()=>print(),
+ imprimir:()=>imprimirDoc(),
  limpaAss:()=>{const cv=document.getElementById('cvass');if(!cv)return;cv.width=0;ctCanvas()},
  ctLink:async b=>{const a=curA();if(!a||b.disabled)return;if(!navigator.onLine){toast('Precisa de internet para fazer o link.');return}
   b.disabled=true;b.textContent='Preparando…';
